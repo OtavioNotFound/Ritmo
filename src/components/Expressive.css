@@ -1,0 +1,94 @@
+/* Designer-sourced illustrations and compact editorial art.
+   Function text and controls stay independent of all decoration. */
+.rit-doodle,.rit-sticker{display:block;width:100%;height:auto;object-fit:contain;pointer-events:none;user-select:none}
+.rit-expressive-entry{background:#e8e0fb!important;min-height:590px;isolation:isolate}
+.rx-dark .rit-expressive-entry{background:#302744!important}
+.rit-expressive-entry .rx-visual-heading{position:relative;z-index:2}
+.rit-entry-art{position:relative;isolation:isolate;min-height:340px;flex:1;margin:10px 0 4px;display:grid;place-items:center;overflow:visible}
+.rit-editorial-orbit{position:absolute;width:77%;aspect-ratio:1.12;max-width:380px;border:1px solid #a486d1;border-radius:48% 52% 48% 52%;transform:rotate(-16deg);opacity:.62;z-index:-2}
+.rit-art-disc{position:absolute;width:69%;max-width:340px;aspect-ratio:1.05;background:#f6d989;border-radius:49% 51% 43% 57%;transform:rotate(13deg);z-index:-1}
+.rit-entry-person{width:100%;max-width:430px;position:relative;z-index:1;filter:drop-shadow(0 8px 0 rgb(55 33 99 / .06))}
+.rit-entry-index{position:absolute;top:7%;right:0;font-size:8px;font-weight:750;letter-spacing:.135em;color:#6d5497;writing-mode:vertical-rl}
+.rx-dark .rit-entry-index{color:#d6c5f2}
+.rit-paper-sticker{position:absolute;display:flex;align-items:center;gap:8px;z-index:2;padding:9px 13px;border:1.5px solid #39303b;border-radius:12px;background:#fffcf3;color:#32283d;box-shadow:3px 4px 0 #39303b;font-size:14px;font-weight:790;line-height:1.12;letter-spacing:-.03em}
+.rit-paper-sticker .rit-sticker{width:34px;height:34px}
+.rit-paper-list{left:2%;bottom:11%;transform:rotate(-9deg);background:#d4ebbb}
+.rit-paper-audio{right:2%;top:14%;transform:rotate(8deg);background:#fbf7e9}
+.rit-welcome-doodle{width:104px!important;height:78px!important;background:#eddefb;border-radius:18px!important}
+.rit-welcome-doodle .rit-doodle{height:100%;padding:3px}
+.rx .rx-role{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease}
+.rx .rx-role:hover{box-shadow:2px 4px 0 var(--line);transform:translateY(-2px)}
+.rx-footer a{color:inherit;text-underline-offset:2px}
+.rit-hero-art{position:relative;isolation:isolate;width:100%;min-height:160px;display:flex;align-items:center;justify-content:center}
+.rit-hero-art .rit-doodle{width:min(265px,118%);max-width:none;z-index:1}
+.rit-hero-disc{position:absolute;width:80%;max-width:210px;aspect-ratio:1;background:#f8d888;border-radius:51% 49% 58% 42%;transform:rotate(-12deg);z-index:-1}
+.rit-hero-done .rit-hero-disc{background:#c8e8ae}
+.rit-hero-sticker{position:absolute;z-index:2;right:1%;bottom:9%;background:#fbf7ed;border-radius:12px;border:1.4px solid #30283b;box-shadow:2px 3px 0 #30283b;padding:6px;transform:rotate(10deg)}
+.rit-hero-sticker .rit-sticker{width:33px;height:33px}
+.rit-progress-sticker{width:25px;height:25px;transform:rotate(9deg)}
+.rt-dark .rit-progress-sticker{filter:invert(1)}
+.rit-support-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px;height:69px}
+.rit-support-head .rt-support-icon{margin:0;flex:0 0 43px}
+.rit-support-head .rit-doodle{width:92px;height:69px;background:#e8f4d8;border-radius:14px;transform:rotate(3deg)}
+.rt-bigsupport .rit-support-head .rit-doodle{width:111px;height:84px}
+.rit-success-art{position:relative;width:205px;height:174px;display:grid;place-items:center;margin:0 auto 20px}
+.rit-success-art::before{content:"";position:absolute;z-index:0;width:146px;height:146px;background:#f6dc99;border-radius:45% 55% 48% 52%;transform:rotate(7deg)}
+.rit-success-art>.rit-doodle{width:205px;height:170px;z-index:1}
+.rit-success-seal{position:absolute;right:0;bottom:0;z-index:2;width:70px;height:70px;background:#fbf7ed;border-radius:22px;border:1px solid #594771;color:#6047b6;box-shadow:3px 4px 0 #594771;transform:rotate(5deg)}
+.rit-success-fallback,.rit-success-lottie{position:absolute;inset:0;display:grid;place-items:center}
+.rt-finished{animation:rit-arrive .25s ease both}
+@keyframes rit-arrive{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.rit-admin-art{position:relative;background:#e3dfd0;border-radius:38% 62% 54% 46%;isolation:isolate}
+.rit-admin-art .rit-doodle{height:115px;width:100%;object-fit:contain}
+.rit-admin-art>span{position:absolute;right:9%;bottom:0;background:#fbf7ed;border:1px solid #312a3b;border-radius:8px;transform:rotate(8deg);padding:4px}
+.rit-admin-art .rit-sticker{width:27px;height:27px}
+@media(max-width:1050px){.rit-entry-art{min-height:300px}.rit-paper-sticker{font-size:12px;padding:8px 10px}.rit-paper-sticker .rit-sticker{width:27px;height:27px}.rit-entry-person{max-width:360px}}
+@media(max-width:760px){
+  .rx-layout:not(.rx-welcome-layout) .rit-expressive-entry{min-height:0}
+  .rit-entry-art{min-height:190px;max-height:220px;margin:0 0 6px}
+  .rit-entry-person{width:66%;max-width:260px}
+  .rit-art-disc{width:48%;max-width:165px}
+  .rit-editorial-orbit{width:54%;max-width:185px}
+  .rit-entry-index{display:none}
+  .rit-paper-list{left:5%;bottom:10%}
+  .rit-paper-audio{right:4%;top:10%}
+  .rit-admin-art .rit-doodle{height:74px}
+}
+@media(max-width:680px){
+ .rit-hero-art{min-height:130px}
+ .rit-hero-art .rit-doodle{width:145px}
+ .rit-hero-disc{width:100px}
+ .rit-hero-sticker{right:-3px;bottom:10%;padding:4px;border-radius:9px}
+ .rit-hero-sticker .rit-sticker{width:23px;height:23px}
+}
+@media(max-width:355px){
+ .rit-entry-art{min-height:167px}
+ .rit-paper-sticker{padding:6px 8px;font-size:11px}
+ .rit-hero-art .rit-doodle{width:121px}
+ .rit-hero-disc{width:85px}
+ .rit-hero-sticker{right:-1px}
+}
+.rx-large .rit-expressive-entry .rx-visual-heading h2{line-height:1.08}
+.rt-large .rt-hero-art{min-height:110px}
+@media(prefers-reduced-motion:reduce){.rt-finished,.rx .rx-role{animation:none!important;transition:none!important}}
+.rt-calm .rt-finished,.rx-calm .rx-role{animation:none!important;transition:none!important}
+/* Keep the original black linework readable against dark surfaces. */
+.rx-dark .rit-art-disc{width:90%;max-width:440px;aspect-ratio:1.16}
+.rt-dark .rit-hero-disc{width:100%;max-width:270px;aspect-ratio:1.2}
+.rt-dark .rit-success-art::before{width:184px;height:164px}
+@media(max-width:760px){.rx-dark .rit-art-disc{width:65%;max-width:248px}}
+@media(max-width:680px){.rt-dark .rit-hero-disc{width:126px;max-width:none}}
+@media(max-width:355px){.rt-dark .rit-hero-disc{width:106px}}
+@media(max-width:680px){
+ .rt-hero-visual{transform:none;min-width:0}
+ .rit-hero-art .rit-doodle{width:min(125px,110%)}
+ .rit-hero-disc,.rt-dark .rit-hero-disc{width:100%;max-width:113px}
+ .rit-hero-sticker{right:0;bottom:12%}
+}
+@media(max-width:355px){
+ .rit-hero-art .rit-doodle{width:min(100px,108%)}
+ .rit-hero-sticker{padding:3px}
+ .rit-hero-sticker .rit-sticker{width:20px;height:20px}
+}
+.rit-connected-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#e9e3f7;color:#3e3165;font-size:12px;padding:8px 16px}
+.rit-connected-bar button{background:#fff;color:#42366d;border:1px solid #b6abd0;border-radius:8px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}

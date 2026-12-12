@@ -1,0 +1,14 @@
+*{box-sizing:border-box}
+html,body,#root{margin:0;min-height:100%;width:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:#f7f5ef;overflow-x:hidden;font-size:16px}
+button,input,select,textarea{font:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid #6e55c9;outline-offset:3px}
+button:disabled{cursor:not-allowed}
+img{display:block;max-width:100%}
+svg{vertical-align:middle}
+h1,h2,h3,p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.rit-loading{background:#f7f5ef;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5746bc;gap:16px;padding:24px}.rit-loading .rx-logo{color:#5746bc}.rit-loading p{font-size:15px;color:#555166}
+.rit-storage-alert{padding:10px 18px;background:#fff2d2;color:#5e420c;font-size:14px;text-align:center;position:relative;z-index:40}
+.rx-reset{background:transparent;color:var(--muted);border:0;text-decoration:underline;font-size:12px!important;cursor:pointer;padding:4px 0}
+@media(max-width:680px){.rx-reset{min-height:44px}.rt-top-actions .rt-theme{min-width:40px}.rx-footer{justify-content:space-between}}

@@ -1,0 +1,41 @@
+// Adaptador para integração com o backend da equipe. O modo demo ainda usa demoStore.
+// Nenhuma credencial real é coletada ou enviada pela demonstração.
+const base=(import.meta.env?.VITE_API_URL||'').replace(/\/$/,'');
+export function createApiClient({baseUrl=base,token,fetchImpl=globalThis.fetch}={}){
+ const root=baseUrl.replace(/\/$/,'');
+ const pathId=id=>encodeURIComponent(id);
+ async function request(path,{method='GET',body,signal}={}){
+   if(!root)throw new Error('Defina VITE_API_URL para utilizar a API.');
+   const headers={Accept:'application/json'};
+   if(token)headers.Authorization='Bearer '+token;
+   if(body!==undefined&&!(body instanceof FormData))headers['Content-Type']='application/json';
+   const response=await fetchImpl(root+path,{method,headers,signal,body:body instanceof FormData?body:body===undefined?undefined:JSON.stringify(body)});
+   const type=response.headers.get('content-type')||'';
+   const result=response.status===204?null:type.includes('application/json')?await response.json():await response.text();
+   if(!response.ok){const error=new Error(result?.message||'Não foi possível completar a solicitação.');error.status=response.status;throw error}
+   return result;
+ }
+ return {
+   signInCompany:credentials=>request('/auth/company/login',{method:'POST',body:credentials}),
+   signInEmployee:credentials=>request('/auth/employee/login',{method:'POST',body:credentials}),
+   signOut:()=>request('/auth/logout',{method:'POST'}),
+   me:()=>request('/me'),
+   listProcedures:()=>request('/procedures'),
+   createProcedure:body=>request('/procedures',{method:'POST',body}),
+   updateProcedure:(id,body)=>request('/procedures/'+pathId(id),{method:'PATCH',body}),
+   assignProcedure:(id,employeeIds)=>request('/procedures/'+pathId(id)+'/assignments',{method:'PUT',body:{employeeIds}}),
+   listEmployees:()=>request('/employees'),
+   rotateCode:id=>request('/employees/'+pathId(id)+'/access-code',{method:'POST'}),
+   createEmployee:body=>request('/employees',{method:'POST',body}),
+   listMyTasks:()=>request('/me/tasks'),
+   setProgress:(id,completedSteps,versionId)=>request('/me/tasks/'+pathId(id)+'/progress',{method:'PUT',body:{completedSteps,versionId}}),
+   setPreferences:body=>request('/me/preferences',{method:'PATCH',body}),
+   requestHelp:body=>request('/help-requests',{method:'POST',body}),
+   listHelpRequests:()=>request('/help-requests'),
+   resolveHelp:(id,note)=>request('/help-requests/'+pathId(id)+'/resolve',{method:'POST',body:{note}}),
+   getSubscription:()=>request('/subscription'),
+   createCheckout:planId=>request('/subscription/checkout',{method:'POST',body:{planId}}),
+   getMedia:async id=>{const r=await fetchImpl(root+'/media/'+pathId(id),{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw new Error('Mídia indisponível.');return r.blob()},
+   uploadMedia:file=>{const data=new FormData();data.set('file',file);return request('/media',{method:'POST',body:data})}
+ };
+}

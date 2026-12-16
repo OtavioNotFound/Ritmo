@@ -1,3 +1,4 @@
+import { Brand as RitmoBrand } from "./Brand";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Admin, starting, startEmployees, startRequests, employeeCode } from "./Admin";
 import { EmployeeView, WorkArt } from "./Employee";
@@ -7,7 +8,7 @@ import {clearDemo,validPlan,reviseProgress} from '../services/demoStore.js';
 import {restoreDemoMedia,clearDemoMedia} from '../services/media.js';
 import { RitmoIcon as Icon, EntryArt, Doodle } from "./Expressive";
 function Logo() {
-  return <div className="rx-logo"><svg aria-hidden="true" width="36" height="35" viewBox="0 0 35 34"><path d="M4 24V12a5 5 0 0 1 10 0v8a5 5 0 0 0 10 0V8" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" /><circle cx="30" cy="26" r="3.2" fill="currentColor" /></svg><span>ritmo.</span></div>;
+  return <RitmoBrand className="rx-logo" />;
 }
 function Visual() {
   return <div className="rx-visual rit-expressive-entry">

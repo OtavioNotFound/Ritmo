@@ -1,10 +1,11 @@
+import { Brand as RitmoBrand } from "./Brand";
 import { useState, useEffect, useRef } from "react";
 import "./Ritmo.css";
 import {procedureAccess} from "../services/demoStore.js";
 import { starting } from "./Admin";
 import { RitmoIcon as Icon, Doodle, Sticker, HeroArt, SuccessArt } from "./Expressive";
 function Brand() {
-  return <div className="rt-brand"><svg aria-hidden="true" width="35" height="34" viewBox="0 0 35 34"><path d="M4 24V12a5 5 0 0 1 10 0v8a5 5 0 0 0 10 0V8" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" /><circle cx="30" cy="26" r="3.2" fill="currentColor" /></svg><span>ritmo<span className="rt-dot">.</span></span></div>;
+  return <RitmoBrand className="rt-brand" />;
 }
 function WorkArt({
   step = 1,

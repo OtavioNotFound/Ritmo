@@ -1,0 +1,19 @@
+.ritmo-brand-lockup {
+  --ritmo-logo-ink: #5746bc;
+  --ritmo-logo-accent: #628765;
+  display: block;
+  flex: 0 0 auto;
+  height: auto !important;
+  width: 4.2em !important;
+  max-width: 100%;
+}
+.rx-dark .ritmo-brand-lockup,
+.rt-dark .ritmo-brand-lockup,
+.ra-dark .ritmo-brand-lockup {
+  --ritmo-logo-ink: #f7f5ef;
+  --ritmo-logo-accent: #dbeacb;
+}
+.ra-brand .ritmo-brand-lockup { width: 3.65em !important; }
+@media (max-width: 1030px) {
+  .ra-brand .ritmo-brand-lockup { width: 3.45em !important; }
+}

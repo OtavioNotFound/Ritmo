@@ -13,3 +13,5 @@
 .rit-signal{display:inline-block;padding:6px 10px;border:1px solid currentColor;border-radius:12px;font-weight:600}
 .rit-clarity summary:focus-visible,.rit-step-feedback summary:focus-visible,.rit-step-feedback input:focus-visible,.rit-step-feedback button:focus-visible,.rit-plain button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.rit-clarity *,.rit-step-feedback *,.rit-plain *{animation:none!important;transition:none!important}}
+
+.rit-history{padding:16px;overflow-wrap:anywhere}.rit-history h3{margin:0 0 8px}.rit-history p{line-height:1.5}.rit-history summary{min-height:44px;align-content:center;cursor:pointer;font-weight:650}.rit-history li{margin:8px 0}.rit-history ol{padding-left:20px}.rit-history button{min-height:44px}.rit-history summary:focus-visible,.rit-history button:focus-visible{outline:3px solid currentColor;outline-offset:3px}

@@ -20,6 +20,7 @@ export function createApiClient({baseUrl=base,token,fetchImpl=globalThis.fetch}=
    signInEmployee:credentials=>request('/auth/employee/login',{method:'POST',body:credentials}),
    signOut:()=>request('/auth/logout',{method:'POST'}),
    me:()=>request('/me'),
+   procedureRevisions:id=>request('/procedures/'+pathId(id)+'/revisions'),
    listProcedures:()=>request('/procedures'),
    createProcedure:body=>request('/procedures',{method:'POST',body}),
    updateProcedure:(id,body)=>request('/procedures/'+pathId(id),{method:'PATCH',body}),

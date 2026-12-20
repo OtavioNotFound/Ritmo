@@ -23,7 +23,7 @@ Hipótese: fechamento do ciclo documentação → execução → dificuldade per
 | RF-04 | Sinais coletivos de melhoria | P0: gestor pode ver apenas categorias com pelo menos três colaboradores distintos, sem nomes, contagem exata, filtros individuais ou ranking. Versão atual; versão editada não herda feedback anterior. |
 | RF-05 | Demandas compartilhadas na FAQ | P0 complementar: marcar dúvida existente, evitar duplicação sem exposição de autor; agregação e limiar de privacidade. |
 | RF-06 | Checklists e mídia acessível | P0 complementar: descrição de imagem fornecida pelo autor e transcrição de áudio; P1: checklist de ações verificáveis; manter instruções críticas intactas. |
-| RF-07 | Ciclo de revisão periódico | P1: responsáveis, prazo, lembretes, registro de mudança e aprovação de versão. |
+| RF-07 | Ciclo de revisão periódico | P0 complementar: histórico somente leitura das versões de instruções registradas e atalho de sinal para edição. P1: responsáveis, prazo, lembretes e aprovação de versão. |
 | RF-08 | Pesquisa inteligente com fontes | P1: busca sem IA paga, geração opcional com provedor via segredo servidor, sem inventar procedimento, sem autonomia para editar/publicar. |
 | RF-09 | Distribuição em conexão instável | P2: retentativa segura; estudo de cache/offline com expiração, revogação e proteção de dados. |
 | RF-10 | Integrações empresariais | P2: importação PDF, captura de tela, SSO, API externa e assinatura de ciência, após validação do piloto. |
@@ -43,6 +43,7 @@ Hipótese: fechamento do ciclo documentação → execução → dificuldade per
 - Campo opcional `plain` no JSON de etapas, validação no servidor (até 1.200 caracteres), incluído na assinatura de versão, assim como descrição de imagem e transcrição de áudio já usada para preservar consistência; edição da etapa seguirá o comportamento existente de reiniciar progresso. Não substituir a instrução original: explicação complementar pode aparecer junto dela e ser ouvida.
 - Heurísticas locais puras de clareza, sugestões sem garantia de compreensão. Não automatizar redação de instruções críticas.
 - Tabela `step_feedback` em esquema privado, referências ao procedimento/membro, chave composta, categoria fixa; endpoints separados: POST de colaborador atribuído e GET de agregados de gestor. Sem acesso a linha individual pelo navegador.
+- Histórico: captura a versão atual na migração, sem fabricar versões anteriores; futuras mudanças de instrução são capturadas na mesma transação, somente leitura no painel gerencial. Metadados administrativos sem mudança de etapa não geram versão.
 - FAQ: tabela separada de interesses, uma marcação por funcionário e pergunta pendente, sem mudar anonimato da autoria. Gestor recebe apenas sinal coletivo >= 3, e perguntas pendentes recorrentes são priorizadas.
 - Agregação SQL somente para a versão atual publicada; limiar de três por categoria; retornar sinal (sem contagem) e evitar filtros arbitrários. Grupos pequenos podem não gerar sinais; o limiar não impede toda inferência contextual; o piloto usa códigos de acesso gerenciáveis e não deve tratar o resultado como anonimato criptográfico. Feedback não substitui canal identificado de ajuda.
 - Painel Melhorias dentro de Operações e formulário compacto acessível junto às etapas. Componentes reutilizam linguagem da marca e estados reais de carregamento, erro e sucesso.

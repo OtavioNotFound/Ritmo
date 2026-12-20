@@ -63,6 +63,13 @@ test('feedback por versão, isolamento e agregação mínima por categoria',asyn
  assert.equal(read.steps[0].title,original.steps[0].title);
  assert.equal(read.steps[0].plain,'Escolha uma caixa sem nada dentro.');
  assert.equal(read.completedSteps,0);
+ const history=(await call('/procedures/p1/revisions','GET',undefined,mgr)).data;
+ assert.deepEqual(history.map(r=>r.version),[2,1]);assert.equal(history[0].steps[0].plain,'Escolha uma caixa sem nada dentro.');assert.equal(history[1].steps[0].plain,'');
+ assert.equal((await call('/procedures/p1/revisions','GET',undefined,other)).status,404);
+ assert.equal((await call('/procedures/p1/revisions','GET',undefined,alex)).status,403);
+ const meta=await call('/procedures/p1','PATCH',{version:2,name:'Organizar materiais revisado'},mgr);assert.equal(meta.data.version,2);
+ assert.equal((await call('/procedures/p1/revisions','GET',undefined,mgr)).data.length,2);
+
  const prefs=await call('/me/preferences','PATCH',{plain:true},alex);assert.equal(prefs.data.plain,true);
  assert.equal((await call('/procedures/p1','PATCH',{version:2,steps:read.steps.map((s,i)=>i===0?{...s,plain:'a'.repeat(1201)}:s)},mgr)).status,400);
 });

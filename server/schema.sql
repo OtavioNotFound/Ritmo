@@ -72,3 +72,10 @@ CREATE TABLE IF NOT EXISTS question_interest (
 );
 CREATE INDEX IF NOT EXISTS step_feedback_employee_idx ON step_feedback(employee_id);
 CREATE INDEX IF NOT EXISTS question_interest_employee_idx ON question_interest(employee_id);
+CREATE TABLE IF NOT EXISTS procedure_revisions (
+ procedure_id text NOT NULL REFERENCES procedures(id) ON DELETE CASCADE,
+ version integer NOT NULL CHECK(version > 0),
+ steps jsonb NOT NULL CHECK(jsonb_typeof(steps)='array'),
+ captured_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(procedure_id,version)
+);

@@ -52,6 +52,10 @@ test('Interface conectada: colaborador conclui etapa e pede ajuda, gestor recebe
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('checkbox',{name:/Alex Martins/}));
   fireEvent.click(screen.getByRole('button',{name:'Salvar atribuições'}));
   await screen.findByText('Atribuições atualizadas.');
+  fireEvent.click(screen.getByRole('button',{name:'Editar Procedimento conectado'}));
+  fireEvent.click(screen.getByRole('button',{name:'Abrir histórico'}));
+  await screen.findByText(/Versão 1 · registrada em/);
+  fireEvent.click(screen.getByRole('button',{name:'Voltar aos procedimentos'}));
   fireEvent.click(screen.getByRole('button',{name:'Trocar perfil da demonstração'}));
   await enter(/Sou colaborador/);
   expect(screen.getAllByText('Procedimento conectado').length).toBeGreaterThan(0);

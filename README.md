@@ -66,3 +66,13 @@ Não há integração real de pagamento. Planos são hipóteses para a banca; ch
 - Central de dúvidas: compartilhada por empresa, sem guardar ID do autor; respostas oficiais são publicadas pelo gestor. Pedidos particulares continuam em Ajuda. Não informe dados pessoais nas perguntas.
 - Ritmo AI: pesquisa nas respostas oficiais e procedimentos que o perfil pode acessar. Sem chave, mostra resultados de busca, não simula uma resposta de IA. O provedor opcional é configurado exclusivamente no servidor: `RITMO_AI_PROVIDER` (`nvidia`, `gemini` ou `deepseek`), `RITMO_AI_MODEL` (ID exato do painel escolhido) e `RITMO_AI_API_KEY`. A geração é habilitada apenas no piloto fictício, com teto compartilhado de 30 chamadas externas por empresa/dia, timeout e fallback de busca. Não habilite dados reais sem revisão de privacidade e termos do provedor.
 - Banco hospedado: aplicar migration aditiva `server/migrations/workspace-v4-hosted.sql` no schema privado `ritmo` com grants/RLS para o papel `ritmo_api` antes de publicar.
+
+
+## Ritmo V5 — dois pilares, uma plataforma
+
+- **Operações:** equipes, procedimentos, biblioteca de conhecimento, trilhas de treinamento, modelos originais, central de dúvidas, assistente e panorama de indicadores.
+- **Acesso:** preferências pessoais de leitura e experiência, modo escuro, texto maior, redução de movimento, alto contraste, espaçamento e atalhos de apoio. Não coleta diagnósticos e não cria uma conta separada.
+- Biblioteca: texto direto e importação de TXT/Markdown (até 40 mil caracteres), documentos com versionamento e acesso por empresa ou equipe. Os documentos autorizados alimentam o assistente. PDF/DOCX, OCR e indexação vetorial ainda não disponíveis.
+- Trilhas: procedimentos publicados na ordem escolhida pelo gestor, atribuição individual ou coletiva, teste opcional de múltipla escolha com correção no servidor e registro interno de conclusão; não emite certificado formal.
+- Migração hospedada aditiva: `server/migrations/pillars-v5-hosted.sql`, com RLS, grants restritos e sem alterar registros V4.
+- Os recursos de acessibilidade são implementações iniciais e ainda requerem auditoria de acessibilidade em navegadores e com usuários reais.

@@ -1,0 +1,44 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {openDb} from '../server/db.js';
+import {seedDemo} from '../server/seed.js';
+import {createApp} from '../server/app.js';
+import {passwordHash} from '../server/auth.js';
+
+test('pilares: biblioteca com escopo de equipe, histórico, busca, trilhas, quiz e preferências',async t=>{
+ const db=await openDb({path:'memory://'});await seedDemo(db);
+ await db.query("INSERT INTO companies(id,name) VALUES ('other','Outra empresa')");
+ await db.query("INSERT INTO members(id,company_id,kind,name,email,password_hash) VALUES ('other-manager','other','manager','Outro','other@example.test',$1)",[passwordHash('other-test')]);
+ const server=createApp(db,{demo:true}).listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));t.after(async()=>{await new Promise(r=>server.close(r));await db.close()});
+ const root='http://127.0.0.1:'+server.address().port+'/api/v1';
+ async function call(path,method='GET',body,token){const headers={'Content-Type':'application/json'};if(token)headers.Authorization='Bearer '+token;const r=await fetch(root+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});return {status:r.status,data:await r.json()}}
+ const manager=(await call('/auth/company/login','POST',{email:'camila@exemplo.com',password:'ritmo-demo'})).data.token;
+ const alex=(await call('/auth/employee/login','POST',{code:'RITMO26'})).data.token;
+ const marina=(await call('/auth/employee/login','POST',{code:'RITMO-E2'})).data.token;
+ const other=(await call('/auth/company/login','POST',{email:'other@example.test',password:'other-test'})).data.token;
+ const team=(await call('/teams','POST',{name:'Operação restrita'},manager)).data;
+ assert.equal((await call('/teams/'+team.id+'/members','PUT',{employeeIds:['e1']},manager)).status,200);
+ const doc=(await call('/documents','POST',{title:'Manual almoxarifado',content:'Utilize o código AZUL para identificar a caixa.',teamId:team.id},manager));assert.equal(doc.status,201);
+ assert.equal((await call('/documents','POST',{title:'Não autorizado',content:'texto'},alex)).status,403);
+ assert.equal((await call('/documents','GET',undefined,alex)).data.length,1);
+ assert.equal((await call('/documents','GET',undefined,marina)).data.length,0);
+ assert.equal((await call('/documents','GET',undefined,other)).data.length,0);
+ assert.equal((await call('/documents/'+doc.data.id,'PUT',{title:'Novo',content:'Conteúdo',version:1},other)).status,404);
+ const edit=await call('/documents/'+doc.data.id,'PUT',{title:'Manual almoxarifado',content:'Utilize o código VERDE para identificar a caixa.',teamId:team.id,version:1},manager);assert.equal(edit.status,200);assert.equal(edit.data.version,2);
+ assert.equal((await call('/documents/'+doc.data.id,'PUT',{title:'Novo',content:'texto',teamId:team.id,version:1},manager)).status,409);
+ assert.equal((await call('/documents/'+doc.data.id+'/versions','GET',undefined,manager)).data.length,2);
+ assert.equal((await call('/documents/'+doc.data.id+'/versions','GET',undefined,alex)).status,403);
+ assert.ok((await call('/assistant','POST',{question:'almoxarifado código verde'},alex)).data.results.some(s=>s.kind==='Documento'&&s.content.includes('VERDE')));
+ assert.ok(!(await call('/assistant','POST',{question:'almoxarifado código verde'},marina)).data.results.some(s=>s.kind==='Documento'));
+ assert.ok((await call('/me/preferences','PATCH',{spacing:true,contrast:true},alex)).data.spacing);
+ const path=await call('/learning','POST',{title:'Integração',procedureIds:['p3'],quiz:[{prompt:'Qual o local?',options:['Local certo','Outro'],correct:0}]},manager);assert.equal(path.status,201,JSON.stringify(path.data));
+ assert.equal((await call('/learning/'+path.data.id+'/enroll','POST',{employeeIds:['e1']},other)).status,404);
+ assert.equal((await call('/learning/'+path.data.id+'/enroll','POST',{employeeIds:['e1'],teamId:team.id},manager)).status,200);
+ assert.equal((await call('/learning','GET',undefined,marina)).data.length,0);
+ const own=(await call('/learning','GET',undefined,alex)).data[0];assert.equal(own.quiz[0].correct,undefined);assert.equal(own.enrollments[0].completedCount,1);
+ assert.equal((await call('/learning/'+path.data.id+'/complete','POST',{answers:[1]},alex)).data.done,false);
+ assert.equal((await call('/learning/'+path.data.id+'/complete','POST',{answers:[0]},alex)).data.done,true);
+ assert.equal((await call('/learning','GET',undefined,alex)).data[0].enrollments[0].done,true);
+ assert.equal((await call('/operations/metrics','GET',undefined,manager)).data.recorded,1);
+ assert.equal((await call('/operations/metrics','GET',undefined,alex)).status,403);
+});

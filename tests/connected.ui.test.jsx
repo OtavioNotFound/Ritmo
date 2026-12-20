@@ -79,6 +79,38 @@ test('Interface conectada: colaborador conclui etapa e pede ajuda, gestor recebe
   fireEvent.click(screen.getByRole('button',{name:'Enviar',exact:true}));
   await screen.findByText('Busca inteligente · sem IA generativa');
   expect(screen.getByText('Dúvida respondida: Como guardar caixas?')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:'Ritmo Operações',exact:true}));
+  await screen.findByRole('heading',{name:'Conhecimento em ação.'});
+  fireEvent.click(screen.getByRole('button',{name:'Biblioteca',exact:true}));
+  fireEvent.click(screen.getByRole('button',{name:'Novo documento'}));
+  fireEvent.change(screen.getByLabelText('Título',{exact:true}),{target:{value:'Manual das caixas'}});
+  fireEvent.change(screen.getByLabelText('Conteúdo',{exact:true}),{target:{value:'Caixas devem ficar no local indicado.'}});
+  fireEvent.click(screen.getByRole('button',{name:'Publicar documento',exact:true}));
+  await screen.findByRole('heading',{name:'Manual das caixas'});
+  fireEvent.click(screen.getByRole('button',{name:'Trilhas',exact:true}));
+  fireEvent.click(screen.getByRole('button',{name:'Criar trilha'}));
+  fireEvent.change(screen.getByLabelText('Nome da trilha'),{target:{value:'Trilha inicial'}});
+  fireEvent.click(screen.getByRole('checkbox',{name:'Preparar o posto de trabalho'}));
+  fireEvent.click(screen.getByRole('button',{name:'Salvar trilha'}));
+  await screen.findByRole('heading',{name:'Trilha inicial'});
+  fireEvent.click(screen.getByRole('button',{name:'Atribuir trilha'}));
+  fireEvent.click(screen.getByRole('checkbox',{name:'Alex Martins'}));
+  fireEvent.click(screen.getByRole('button',{name:'Atribuir',exact:true}));
+  await screen.findByText('Trilha atribuída a 1 colaboradores.');
+  fireEvent.click(screen.getByRole('button',{name:'Ritmo Acesso',exact:true}));
+  await screen.findByRole('heading',{name:'Trabalhe do seu jeito.'});
+  fireEvent.click(screen.getByRole('checkbox',{name:/Alto contraste/}));
+  await waitFor(()=>expect(document.querySelector('.rit-access-contrast')).toBeTruthy());
+  fireEvent.click(screen.getByRole('button',{name:'Trocar perfil da demonstração'}));
+  await enter(/Sou colaborador/);
+  fireEvent.click(screen.getByRole('button',{name:/Ritmo Operações/}));
+  fireEvent.click(screen.getByRole('button',{name:'Biblioteca',exact:true}));
+  await screen.findByRole('heading',{name:'Manual das caixas'});
+  fireEvent.click(screen.getByRole('button',{name:'Trilhas',exact:true}));
+  await screen.findByRole('heading',{name:'Trilha inicial'});
+  fireEvent.click(screen.getByRole('button',{name:'Registrar conclusão',exact:true}));
+  await screen.findByText('Conclusão registrada!');
+
 
  }finally{cleanup();await new Promise(r=>server.close(r));await db.close()}
 },20000);

@@ -59,3 +59,10 @@ React 19 + Vite 6, JavaScript (sem TypeScript/Next.js), Express, PostgreSQL, PGl
 O piloto V3 conectado está hospedado em https://ritmo-pi-blue.vercel.app. A Vercel serve o build conectado e a API Express em api/index.js; o Supabase fornece PostgreSQL com schema privado e uma função de login dedicada. A conexão usa TLS com a CA oficial. Consulte DEPLOYMENT.md. A versão estática V2 permanece separada. O piloto público usa acessos de exemplo e apenas dados fictícios, não é um sistema de produção.
 
 Não há integração real de pagamento. Planos são hipóteses para a banca; checkout retorna HTTP 501, sem cobrar. Não hospede dados reais sem revisão de LGPD, limites/retentativa, provisionamento de contas, segurança e política de retenção. O servidor tem rate limit básico, não é um sistema de produção auditado. O piloto conectado reaproveita a interface V2, com uma introdução simplificada após login.
+
+## Piloto empresarial V4
+
+- Equipes: crie grupos, associe colaboradores e atribua procedimentos publicados em lote.
+- Central de dúvidas: compartilhada por empresa, sem guardar ID do autor; respostas oficiais são publicadas pelo gestor. Pedidos particulares continuam em Ajuda. Não informe dados pessoais nas perguntas.
+- Ritmo AI: pesquisa nas respostas oficiais e procedimentos que o perfil pode acessar. Sem chave, mostra resultados de busca, não simula uma resposta de IA. O provedor opcional é configurado exclusivamente no servidor: `RITMO_AI_PROVIDER` (`nvidia`, `gemini` ou `deepseek`), `RITMO_AI_MODEL` (ID exato do painel escolhido) e `RITMO_AI_API_KEY`. A geração é habilitada apenas no piloto fictício, com teto compartilhado de 30 chamadas externas por empresa/dia, timeout e fallback de busca. Não habilite dados reais sem revisão de privacidade e termos do provedor.
+- Banco hospedado: aplicar migration aditiva `server/migrations/workspace-v4-hosted.sql` no schema privado `ritmo` com grants/RLS para o papel `ritmo_api` antes de publicar.

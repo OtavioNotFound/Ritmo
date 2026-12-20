@@ -1,3 +1,4 @@
+import {mountWorkspace} from './workspace.js';
 import express from 'express';
 import {rateLimit} from 'express-rate-limit';
 import multer from 'multer';
@@ -64,6 +65,7 @@ export function createApp(db,{origin=process.env.RITMO_ORIGIN||'http://localhost
  const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:fileLimitMB*1024*1024,files:1}});
  api.post('/media',manager,upload.single('file'),async(req,res)=>{if(!req.file)throw err(400,'Selecione um arquivo.');const type=await fileTypeFromBuffer(req.file.buffer);if(!type||!['image/jpeg','image/png','image/webp','image/gif','audio/mpeg','audio/wav','audio/ogg','audio/mp4','audio/aac','audio/x-wav'].includes(type.mime))throw err(400,'Formato de imagem ou áudio não permitido.');const id=randomUUID();const name=req.file.originalname.slice(0,160);await db.query('INSERT INTO media VALUES($1,$2,$3,$4,$5)',[id,req.member.company_id,name,type.mime,req.file.buffer]);res.status(201).json({mediaId:id,media:name,mediaType:type.mime})});
  api.get('/media/:id',async(req,res)=>{if(req.member.kind==='employee'&&!await one(db,"SELECT p.id FROM procedures p JOIN assignments a ON a.procedure_id=p.id WHERE p.company_id=$1 AND a.employee_id=$2 AND p.status='Publicado' AND p.steps @> $3::jsonb",[req.member.company_id,req.member.id,JSON.stringify([{mediaId:req.params.id}])]))throw err(404,'Mídia não encontrada.');const m=await one(db,'SELECT * FROM media WHERE id=$1 AND company_id=$2',[req.params.id,req.member.company_id]);if(!m)throw err(404,'Mídia não encontrada.');res.type(m.content_type).send(Buffer.from(m.data))});
+ mountWorkspace(api,db,{manager,employee,demo});
  api.get('/subscription',manager,async(req,res)=>{const co=await one(db,'SELECT plan FROM companies WHERE id=$1',[req.member.company_id]);res.json({planId:co.plan,mode:'pilot',paymentEnabled:false})});
  api.post('/subscription/checkout',manager,(req,res)=>res.status(501).json({message:'Pagamento ainda não habilitado. Nenhuma cobrança realizada.'}));
  if(serveWeb)app.use(express.static(fileURLToPath(new URL('../dist',import.meta.url))));

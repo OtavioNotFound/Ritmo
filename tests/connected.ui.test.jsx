@@ -54,5 +54,31 @@ test('Interface conectada: colaborador conclui etapa e pede ajuda, gestor recebe
   fireEvent.click(screen.getByRole('button',{name:'Trocar perfil da demonstração'}));
   await enter(/Sou colaborador/);
   expect(screen.getAllByText('Procedimento conectado').length).toBeGreaterThan(0);
+  fireEvent.click(screen.getAllByRole('button',{name:'Dúvidas',exact:true})[0]);
+  await screen.findByRole('heading',{name:'Central de dúvidas'});
+  fireEvent.change(screen.getByLabelText('Pergunta',{exact:true}),{target:{value:'Como guardar caixas?'}});
+  fireEvent.click(screen.getByRole('button',{name:'Enviar pergunta anônima'}));
+  await screen.findByText('Como guardar caixas?',{selector:'h2'});
+  fireEvent.click(screen.getByRole('button',{name:'Trocar perfil da demonstração'}));
+  await enter(/Sou da empresa/);
+  fireEvent.click(screen.getByRole('button',{name:'Equipes',exact:true}));
+  fireEvent.change(screen.getByLabelText('Nome',{exact:true}),{target:{value:'Equipe piloto'}});
+  fireEvent.click(screen.getByRole('button',{name:'Criar equipe',exact:true}));
+  await screen.findByRole('heading',{name:'Equipe piloto'});
+  fireEvent.click(screen.getByRole('button',{name:'Gerenciar equipe'}));
+  fireEvent.click(screen.getByRole('checkbox',{name:'Alex Martins'}));
+  fireEvent.click(screen.getByRole('button',{name:'Salvar membros'}));
+  await screen.findByText('Membros atualizados.');
+  fireEvent.click(screen.getByRole('button',{name:'Central de dúvidas',exact:true}));
+  await screen.findByRole('heading',{name:'Como guardar caixas?'});
+  fireEvent.change(screen.getByLabelText('Resposta oficial'),{target:{value:'Guarde as caixas na prateleira.'}});
+  fireEvent.click(screen.getByRole('button',{name:'Publicar resposta'}));
+  await screen.findByText('Guarde as caixas na prateleira.');
+  fireEvent.click(screen.getByRole('button',{name:'Ritmo AI',exact:true}));
+  fireEvent.change(screen.getByLabelText('Escreva sua dúvida'),{target:{value:'Como guardar caixas?'}});
+  fireEvent.click(screen.getByRole('button',{name:'Enviar',exact:true}));
+  await screen.findByText('Busca inteligente · sem IA generativa');
+  expect(screen.getByText('Dúvida respondida: Como guardar caixas?')).toBeTruthy();
+
  }finally{cleanup();await new Promise(r=>server.close(r));await db.close()}
 },20000);

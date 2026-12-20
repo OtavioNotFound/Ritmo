@@ -1,3 +1,4 @@
+import {betaLogin,limitBetaWrite} from './public-beta.js';
 import {mountAccounts,mountManagerInvites,limitLogin} from './account.js';
 import {mountImprovements} from './improvements.js';
 import {mountPillars} from './pillars.js';
@@ -44,14 +45,15 @@ async function cleanSteps(db,company,steps,status){
  }
  return output;
 }
-export function createApp(db,{origin=process.env.RITMO_ORIGIN||'http://localhost:5173',demo=false,serveWeb=false,serverless=false,fileLimitMB=8,production=false,mail=null,authDelayMs=4200}={}){
+export function createApp(db,{origin=process.env.RITMO_ORIGIN||'http://localhost:5173',demo=false,serveWeb=false,serverless=false,fileLimitMB=8,production=false,publicBeta=false,mail=null,authDelayMs=4200}={}){
  if(production&&demo)throw Error('Produção não permite modo piloto.');
  const app=express();app.disable('x-powered-by');if(serverless)app.set('trust proxy',1);
  app.use((req,res,next)=>{if(req.headers.origin===origin){res.header('Access-Control-Allow-Origin',origin);res.header('Vary','Origin');res.header('Access-Control-Allow-Headers','Content-Type, Authorization');res.header('Access-Control-Allow-Methods','GET, POST, PATCH, PUT, OPTIONS')}if(req.method==='OPTIONS')return res.sendStatus(204);res.header('Cache-Control','no-store');res.header('X-Content-Type-Options','nosniff');res.header('Referrer-Policy','no-referrer');res.header('X-Frame-Options','DENY');next()});
- app.use(express.json({limit:'400kb'}));
+ app.use(express.json({limit:publicBeta?'12kb':'400kb'}));
  const api=express.Router();app.use('/api/v1',(req,res,next)=>{res.set('X-Robots-Tag','noindex, nofollow');next()},api);
- api.get('/health',async(req,res)=>{await db.query(serverless ? 'SELECT id FROM companies LIMIT 1' : 'SELECT 1');res.json({ok:true,demo,fileLimitMB,environment:production?'production':'pilot',signupEnabled:demo||(production&&!!mail),verifiedSignup:production&&!!mail})});
+ api.get('/health',async(req,res)=>{await db.query(serverless ? 'SELECT id FROM companies LIMIT 1' : 'SELECT 1');res.json({ok:true,demo,fileLimitMB,environment:publicBeta?'public-beta':production?'production':'pilot',publicBeta,signupEnabled:!publicBeta&&(demo||(production&&!!mail)),verifiedSignup:production&&!!mail})});
  const limiter=rateLimit({windowMs:60_000,limit:15,standardHeaders:true,legacyHeaders:false,message:{message:'Muitas tentativas. Aguarde um minuto.'}});
+ if(publicBeta){api.post('/auth/beta/login',limiter,async(req,res)=>res.json(await betaLogin(db,req.body)));api.use('/auth/company',(req,res)=>res.status(403).json({message:'Use apenas os perfis fictícios do beta.'}));api.use('/auth/employee',(req,res)=>res.status(403).json({message:'Use apenas os perfis fictícios do beta.'}));}
  async function login(res,m){const token=randomToken();await db.query("INSERT INTO sessions(token_hash,member_id,expires_at) VALUES($1,$2,now()+interval '12 hours')",[hashToken(token),m.id]);res.json({token,kind:m.kind,profile:memberView(m),preferences:m.preferences})}
  mountAccounts(api,db,{mail,production,delayMs:authDelayMs});
  const dummyPassword=production?passwordHash(randomToken()):null;
@@ -68,6 +70,7 @@ export function createApp(db,{origin=process.env.RITMO_ORIGIN||'http://localhost
  });
  api.post('/auth/employee/login',limiter,async(req,res)=>{const code=required(req.body?.code,'Código',64).toUpperCase();if(production)await limitLogin(db,req,code);const m=await one(db,"SELECT * FROM members WHERE code_hash=$1 AND kind='employee'",[hashToken(code)]);if(!m)throw err(401,'Código inválido.');await login(res,m)});
  api.use(async(req,res,next)=>{const token=req.get('Authorization')?.match(/^Bearer (\S+)$/)?.[1];if(!token)throw err(401,'Entre para continuar.');req.tokenHash=hashToken(token);req.member=await one(db,'SELECT m.* FROM sessions s JOIN members m ON m.id=s.member_id WHERE s.token_hash=$1 AND s.expires_at>now()',[req.tokenHash]);if(!req.member||(production&&req.member.kind==='manager'&&(!req.member.email_verified_at||req.member.disabled_at)))throw err(401,'Sessão expirada. Entre novamente.');next()});
+ api.use(async(req,res,next)=>{if(publicBeta&&req.method!=='GET'&&req.path!=='/auth/logout')await limitBetaWrite(db,req.member.company_id);next()});
  const manager=(req,res,next)=>{if(req.member.kind!=='manager')throw err(403,'Acesso reservado à empresa.');next()};
  const owner=(req,res,next)=>{if(req.member.kind!=='manager'||req.member.access_level==='operator')throw err(403,'Acesso reservado ao administrador da empresa.');next()};
  mountManagerInvites(api,db,{mail,production,owner});
@@ -116,7 +119,7 @@ export function createApp(db,{origin=process.env.RITMO_ORIGIN||'http://localhost
  api.post('/help-requests',employee,async(req,res)=>{let p=null,step='Pedido de apoio geral';if(req.body?.procedureId){p=await scopedProcedure(db,req.member,req.body.procedureId,{employee:true});const n=req.body.stepIndex;if(!Number.isInteger(n)||n<0||n>=p.steps.length)throw err(400,'Etapa inválida.');step='Etapa '+(n+1)+' · '+p.steps[n].title}const row=await one(db,'INSERT INTO help_requests(id,company_id,employee_id,procedure_id,procedure_name,step_label) VALUES($1,$2,$3,$4,$5,$6) RETURNING *',[randomUUID(),req.member.company_id,req.member.id,p?.id||null,p?.name||'Ajuda no turno',step]);res.status(201).json(requestView({...row,name:req.member.name}))});
  api.post('/help-requests/:id/resolve',manager,async(req,res)=>{const r=await one(db,'UPDATE help_requests SET resolved=true,note=$1 WHERE id=$2 AND company_id=$3 RETURNING *',[String(req.body?.note||'').slice(0,1000),req.params.id,req.member.company_id]);if(!r)throw err(404,'Solicitação não encontrada.');res.json(requestView({...r,name:(await one(db,'SELECT name FROM members WHERE id=$1',[r.employee_id])).name}))});
  const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:fileLimitMB*1024*1024,files:1}});
- api.post('/media',manager,upload.single('file'),async(req,res)=>{if(!req.file)throw err(400,'Selecione um arquivo.');const type=await fileTypeFromBuffer(req.file.buffer);if(!type||!['image/jpeg','image/png','image/webp','image/gif','audio/mpeg','audio/wav','audio/ogg','audio/mp4','audio/aac','audio/x-wav'].includes(type.mime))throw err(400,'Formato de imagem ou áudio não permitido.');const id=randomUUID();const name=req.file.originalname.slice(0,160);await db.query('INSERT INTO media VALUES($1,$2,$3,$4,$5)',[id,req.member.company_id,name,type.mime,req.file.buffer]);res.status(201).json({mediaId:id,media:name,mediaType:type.mime})});
+ api.post('/media',manager,(req,res,next)=>{if(publicBeta)return res.status(403).json({message:'Anexos reais estão desativados no beta.'});next()},upload.single('file'),async(req,res)=>{if(!req.file)throw err(400,'Selecione um arquivo.');const type=await fileTypeFromBuffer(req.file.buffer);if(!type||!['image/jpeg','image/png','image/webp','image/gif','audio/mpeg','audio/wav','audio/ogg','audio/mp4','audio/aac','audio/x-wav'].includes(type.mime))throw err(400,'Formato de imagem ou áudio não permitido.');const id=randomUUID();const name=req.file.originalname.slice(0,160);await db.query('INSERT INTO media VALUES($1,$2,$3,$4,$5)',[id,req.member.company_id,name,type.mime,req.file.buffer]);res.status(201).json({mediaId:id,media:name,mediaType:type.mime})});
  api.get('/media/:id',async(req,res)=>{if(req.member.kind==='employee'&&!await one(db,"SELECT p.id FROM procedures p JOIN assignments a ON a.procedure_id=p.id WHERE p.company_id=$1 AND a.employee_id=$2 AND p.status='Publicado' AND p.steps @> $3::jsonb",[req.member.company_id,req.member.id,JSON.stringify([{mediaId:req.params.id}])]))throw err(404,'Mídia não encontrada.');const m=await one(db,'SELECT * FROM media WHERE id=$1 AND company_id=$2',[req.params.id,req.member.company_id]);if(!m)throw err(404,'Mídia não encontrada.');res.type(m.content_type).send(Buffer.from(m.data))});
  mountWorkspace(api,db,{manager,employee,demo});
  mountPillars(api,db,{manager,employee});

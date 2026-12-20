@@ -6,7 +6,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const route=slug=>'/conheca/'+slug;
 export function seoConfig(env={}){
  if(env.RITMO_SEO_INDEX!=='1')return {index:false,origin:null};
- if(env.RITMO_PUBLIC_RELEASE_APPROVED!=='1'||env.RITMO_MODE!=='production'||
+ if(!((env.RITMO_PUBLIC_RELEASE_APPROVED==='1'&&env.RITMO_MODE==='production')||(env.RITMO_BETA_RELEASE_APPROVED==='1'&&env.RITMO_MODE==='public-beta'))||
     (env.VERCEL_ENV&&env.VERCEL_ENV!=='production'))throw Error('Indexação requer aprovação e ambiente de produção.');
  const u=new URL(env.RITMO_PUBLIC_ORIGIN);
  if(u.protocol!=='https:'||u.href!==u.origin+'/'||u.username||u.password||u.hostname==='localhost')throw Error('Origem pública HTTPS inválida.');
@@ -24,6 +24,8 @@ export async function generateMarketing(out,env=process.env){
  const c=seoConfig(env);
  for(const p of pages){const dir=join(out,'conheca',p.slug);await mkdir(dir,{recursive:true});await writeFile(join(dir,'index.html'),renderPage(p,c))}
  await writeFile(join(out,'conheca','marketing.css'),await readFile(new URL('../marketing/marketing.css',import.meta.url)));
+ const verification=env.GOOGLE_SITE_VERIFICATION;
+ if(verification){if(!/^[A-Za-z0-9_-]{10,200}$/.test(verification))throw Error('Verificação Google inválida.');const root=join(out,'index.html');const html=await readFile(root,'utf8');await writeFile(root,html.replace('</head>','<meta name="google-site-verification" content="'+verification+'"></head>'));}
  await writeFile(join(out,'robots.txt'),'User-agent: *\nDisallow: /api/\n'+(c.index?'Sitemap: '+c.origin+'/sitemap.xml\n':''));
  if(c.index)await writeFile(join(out,'sitemap.xml'),sitemap(c.origin));else await rm(join(out,'sitemap.xml'),{force:true});
  return c;

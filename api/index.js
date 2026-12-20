@@ -1,10 +1,12 @@
 import {createApp} from '../server/app.js';
 import {cloudDb} from '../server/cloud-db.js';
+import {deploymentConfig,assertProductionDb} from '../server/deployment.js';
+import {createMailer} from '../server/mailer.js';
 let appPromise;
 export default async function handler(req,res){
  let app;
  try{
-  appPromise ||= cloudDb().then(db=>createApp(db,{demo:process.env.RITMO_HOSTED_PILOT==='1',serverless:true,fileLimitMB:4}));
+  appPromise ||= (async()=>{const cfg=deploymentConfig();const db=await cloudDb(cfg.url);try{if(cfg.production)await assertProductionDb(db);const mail=cfg.production?createMailer():null;return createApp(db,{demo:cfg.demo,production:cfg.production,mail,serverless:true,fileLimitMB:4})}catch(e){await db.close();throw e}})();
   app=await appPromise;
  }catch(error){appPromise=undefined;console.error('Ritmo API initialization:',error.message);return res.status(503).json({message:'API temporariamente indisponível.'})}
  const url=new URL(req.url||'/', 'https://ritmo.invalid');

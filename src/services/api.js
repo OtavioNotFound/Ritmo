@@ -16,6 +16,12 @@ export function createApiClient({baseUrl=base,token,fetchImpl=globalThis.fetch}=
    return result;
  }
  return {
+   startRegistration:body=>request('/auth/register/start',{method:'POST',body}),
+   startReset:email=>request('/auth/reset/start',{method:'POST',body:{email}}),
+   completeAuthAction:body=>request('/auth/action/complete',{method:'POST',body}),
+   inviteManager:body=>request('/company/invite',{method:'POST',body}),
+   revokeManager:id=>request('/company/managers/'+pathId(id)+'/revoke',{method:'PATCH'}),
+   listManagers:()=>request('/company/managers'),
    registerCompany:body=>request('/auth/company/register',{method:'POST',body}),
    signInCompany:credentials=>request('/auth/company/login',{method:'POST',body:credentials}),
    signInEmployee:credentials=>request('/auth/employee/login',{method:'POST',body:credentials}),

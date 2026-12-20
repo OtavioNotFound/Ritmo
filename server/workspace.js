@@ -55,7 +55,22 @@ export function mountWorkspace(api,db,{manager,employee,demo=false}){
   res.json({count});
  });
  // The shared question board stores no author ID; separate private help remains unchanged.
- api.get('/questions',async(req,res)=>res.json(await rows(db,'SELECT id,question,answer,created_at FROM knowledge_questions WHERE company_id=$1 ORDER BY created_at DESC LIMIT 200',[req.member.company_id])));
+ api.get('/questions',async(req,res)=>{
+  const m=req.member;
+  const field=m.kind==='manager'?"(SELECT count(*)>=3 FROM question_interest i WHERE i.question_id=q.id) AS priority":"EXISTS(SELECT 1 FROM question_interest i WHERE i.question_id=q.id AND i.employee_id=$2) AS interested";
+  res.json(await rows(db,"SELECT q.id,q.question,q.answer,q.created_at,"+field+" FROM knowledge_questions q WHERE q.company_id=$1 ORDER BY "+(m.kind==='manager'?"(q.answer='') DESC, priority DESC, ":"")+"q.created_at DESC LIMIT 200",m.kind==='manager'?[m.company_id]:[m.company_id,m.id]));
+ });
+ api.post('/questions/:id/interest',employee,async(req,res)=>{
+  const m=req.member;
+  const result=await db.tx(async c=>{
+   const q=await one(c,'SELECT id,answer FROM knowledge_questions WHERE id=$1 AND company_id=$2 FOR UPDATE',[req.params.id,m.company_id]);
+   if(!q)throw error(404,'Pergunta não encontrada.');
+   if(q.answer)throw error(409,'A pergunta já foi respondida. Confira a orientação.');
+   const added=await c.query('INSERT INTO question_interest(question_id,employee_id) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING question_id',[q.id,m.id]);
+   return {recorded:added.rows.length===1};
+  });
+  res.json(result);
+ });
  api.post('/questions',employee,async(req,res)=>{
   const question=clean(req.body?.question,'Pergunta',500),normalized=normalize(question);
   if(!normalized)throw error(400,'Escreva uma pergunta.');

@@ -1,3 +1,4 @@
+import {ClarityReview} from './Improvements';
 import {PillarSwitcher,OperationsHub,AccessHub} from './Pillars';
 import {Teams,Questions,Assistant} from './Workspace';
 import { Brand as RitmoBrand } from "./Brand";
@@ -379,12 +380,12 @@ const Admin = ({
     title: e.target.value
   })} placeholder="Ex.: Pegue uma caixa vazia." /></label><label>Detalhe opcional<textarea rows={2} value={s.detail} onChange={(e) => updateStep(i, {
     detail: e.target.value
-  })} placeholder="Acrescente somente o necessário." /></label><label className="ra-file"><I n="upload" size={20} /><span>{s.media || "Selecionar foto ou \xE1udio (opcional)"}<small>{remote?"Arquivo protegido no servidor · até 4 MB na hospedagem.":"Arquivo salvo neste navegador · até 8 MB."}</small></span><input type="file" accept="image/*,audio/*" aria-label={"Selecionar m\xEDdia da etapa " + (i + 1)} onChange={async(e) => {
+  })} placeholder="Acrescente somente o necessário." /></label><label>Explicação complementar em linguagem simples (opcional)<textarea rows={3} maxLength={1200} value={s.plain||""} onChange={e=>updateStep(i,{plain:e.target.value})} placeholder="Escreva um exemplo ou explique a mesma ação com palavras mais familiares."/><small>Revise para manter todas as condições e cuidados. A instrução original continuará visível.</small></label><ClarityReview step={s}/><label className="ra-file"><I n="upload" size={20} /><span>{s.media || "Selecionar foto ou \xE1udio (opcional)"}<small>{remote?"Arquivo protegido no servidor · até 4 MB na hospedagem.":"Arquivo salvo neste navegador · até 8 MB."}</small></span><input type="file" accept="image/*,audio/*" aria-label={"Selecionar m\xEDdia da etapa " + (i + 1)} onChange={async(e) => {
     const f=e.target.files?.[0];
     if(!f)return;
-    try{const media=await (remote?remote.uploadMedia(f):addDemoMedia(f));updateStep(i,media);setError('')}
+    try{const media=await (remote?remote.uploadMedia(f):addDemoMedia(f));updateStep(i,{...media,altText:"",transcript:""});setError('')}
     catch(err){setError(err.message||'Não foi possível selecionar o arquivo.')}
-  }} /></label></section>)}
+  }} /></label>{s.mediaType?.startsWith("image/")&&<label>Descrição da imagem<textarea maxLength={600} rows={2} value={s.altText||""} onChange={e=>updateStep(i,{altText:e.target.value})} placeholder="Descreva o que é importante observar na imagem."/></label>}{s.mediaType?.startsWith("audio/")&&<label>Transcrição do áudio<textarea maxLength={3000} rows={4} value={s.transcript||""} onChange={e=>updateStep(i,{transcript:e.target.value})} placeholder="Escreva todas as informações importantes faladas no áudio."/></label>}</section>)}
  <button className="ra-add-step" onClick={() => setDraft({
     ...draft,
     steps: [...draft.steps, blankStep()]

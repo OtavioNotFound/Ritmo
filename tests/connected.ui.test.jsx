@@ -45,6 +45,7 @@ test('Interface conectada: colaborador conclui etapa e pede ajuda, gestor recebe
   fireEvent.click(screen.getByRole('button',{name:'Novo procedimento'}));
   fireEvent.change(screen.getByLabelText('Nome do procedimento'),{target:{value:'Procedimento conectado'}});
   fireEvent.change(screen.getByLabelText('Instrução principal'),{target:{value:'Abra o material.'}});
+  fireEvent.change(screen.getByLabelText(/Explicação complementar em linguagem simples/),{target:{value:'Abra o arquivo que vai usar.'}});
   fireEvent.click(screen.getByRole('button',{name:'Publicar procedimento'}));
   await screen.findByText('Procedimento publicado.');
   fireEvent.click(screen.getByRole('button',{name:'Atribuir Procedimento conectado'}));
@@ -54,6 +55,17 @@ test('Interface conectada: colaborador conclui etapa e pede ajuda, gestor recebe
   fireEvent.click(screen.getByRole('button',{name:'Trocar perfil da demonstração'}));
   await enter(/Sou colaborador/);
   expect(screen.getAllByText('Procedimento conectado').length).toBeGreaterThan(0);
+  fireEvent.click(screen.getAllByRole('button',{name:'Tarefas',exact:true})[0]);
+  fireEvent.click(screen.getByRole('button',{name:/Procedimento conectado/}));
+  fireEvent.click(screen.getByRole('button',{name:'Ver explicação complementar'}));
+  expect(screen.getByText('Abra o arquivo que vai usar.')).toBeTruthy();
+  expect(screen.getByRole('heading',{name:'Abra o material.'})).toBeTruthy();
+  fireEvent.click(screen.getByText('Avaliar esta etapa (opcional)'));
+  fireEvent.click(screen.getByRole('radio',{name:'Faltou um exemplo'}));
+  fireEvent.click(screen.getByRole('button',{name:'Enviar avaliação'}));
+  await screen.findByText('Obrigado! Sua avaliação foi registrada.');
+  expect((await db.query('SELECT category FROM step_feedback')).rows[0].category).toBe('example');
+
   fireEvent.click(screen.getAllByRole('button',{name:'Dúvidas',exact:true})[0]);
   await screen.findByRole('heading',{name:'Central de dúvidas'});
   fireEvent.change(screen.getByLabelText('Pergunta',{exact:true}),{target:{value:'Como guardar caixas?'}});
@@ -81,6 +93,8 @@ test('Interface conectada: colaborador conclui etapa e pede ajuda, gestor recebe
   expect(screen.getByText('Dúvida respondida: Como guardar caixas?')).toBeTruthy();
   fireEvent.click(screen.getByRole('button',{name:'Ritmo Operações',exact:true}));
   await screen.findByRole('heading',{name:'Conhecimento em ação.'});
+  fireEvent.click(screen.getByRole('button',{name:'Melhorias',exact:true}));
+  await screen.findByText(/Ainda não há sinais coletivos suficientes/);
   fireEvent.click(screen.getByRole('button',{name:'Biblioteca',exact:true}));
   fireEvent.click(screen.getByRole('button',{name:'Novo documento'}));
   fireEvent.change(screen.getByLabelText('Título',{exact:true}),{target:{value:'Manual das caixas'}});

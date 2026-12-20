@@ -31,8 +31,8 @@ test('API PostgreSQL — dois perfis, isolamento, publicação, mídia, progress
  const uploaded=await call('/media','POST',file,mgr);assert.equal(uploaded.status,201);const mediaId=uploaded.data.mediaId;
  assert.equal((await call('/media/'+mediaId,'GET',undefined,newEmployee)).status,404);
  assert.equal((await call('/media/'+mediaId,'GET',undefined,other)).status,404);
- const created=await call('/procedures','POST',{name:'Organização teste',sector:'Operações',status:'Publicado',steps:[{title:'Pegue a caixa',mediaId},{title:'Guarde a caixa'}]},mgr);
- assert.equal(created.status,201);const p=created.data;
+ const created=await call('/procedures','POST',{name:'Organização teste',sector:'Operações',status:'Publicado',steps:[{title:'Pegue a caixa',mediaId,altText:'Caixa vazia sobre a mesa'},{title:'Guarde a caixa'}]},mgr);
+ assert.equal(created.status,201);assert.equal(created.data.steps[0].altText,'Caixa vazia sobre a mesa');const p=created.data;
  assert.equal((await call('/procedures/'+p.id,'PATCH',{name:'X',version:p.version},other)).status,404);
  assert.equal((await call('/me/tasks','GET',undefined,newEmployee)).data.length,0);
  assert.equal((await call('/procedures/'+p.id+'/assignments','PUT',{employeeIds:[e.data.id]},mgr)).status,200);

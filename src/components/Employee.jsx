@@ -1,3 +1,4 @@
+import {StepFeedback} from './Improvements';
 import {PillarSwitcher,OperationsHub,AccessHub} from './Pillars';
 import {Teams,Questions,Assistant} from './Workspace';
 import { Brand as RitmoBrand } from "./Brand";
@@ -40,6 +41,7 @@ function mapTask(p) {
   const artId = p.id === "p1" ? "materials" : p.id === "p2" ? "stock" : p.id === "p3" ? "prepare" : "";
   return {
     id: p.id,
+    version: p.version,
     name: p.name,
     desc: p.sector + " \xB7 Guia de trabalho",
     icon: p.icon === "box" ? "box" : p.icon === "layers" ? "layers" : "clipboard",
@@ -48,6 +50,9 @@ function mapTask(p) {
     steps: p.steps.map((s, i) => ({
       title: s.title,
       desc: s.detail,
+      plain: s.plain,
+      altText: s.altText,
+      transcript: s.transcript,
       mediaUrl: s.mediaUrl,
       mediaType: s.mediaType,
       illustrated: !!artId && seed?.steps[i]?.title === s.title && seed?.steps[i]?.detail === s.detail
@@ -91,6 +96,7 @@ const EmployeeView = ({
   const [tab, setTab] = useState("today");
   const [active, setActive] = useState(null);
   const [step, setStep] = useState(0);
+  const [showPlain,setShowPlain]=useState(null);
   const [help, setHelp] = useState(false);
   const [requested, setRequested] = useState(false);
   const [audio, setAudio] = useState(false);
@@ -101,6 +107,7 @@ const EmployeeView = ({
   const helpClose = useRef(null);
   const returnHelp = useRef(null);
   const task = tasks.find((t) => t.id === active);
+  const plainVisible=showPlain??!!accessPrefs.plain;
   const personalRequests = requests.filter((r) => r.employeeId ? r.employeeId === employee.id : r.person === employee.name);
   useEffect(() => () => {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -141,6 +148,7 @@ const EmployeeView = ({
   }
   function openTask(id) {
     stopAudio();
+    setShowPlain(null);
     const t = tasks.find((x) => x.id === id);
     setStep((progress[id] || 0) >= t.steps.length ? 0 : progress[id] || 0);
     setActive(id);
@@ -159,7 +167,7 @@ const EmployeeView = ({
       setStatus("A leitura em voz alta n\xE3o est\xE1 dispon\xEDvel neste navegador.");
       return;
     }
-    const msg = new SpeechSynthesisUtterance(task.steps[step].title + " " + task.steps[step].desc);
+    const msg = new SpeechSynthesisUtterance(task.steps[step].title + " " + task.steps[step].desc + (plainVisible && task.steps[step].plain ? " Explicação complementar: "+task.steps[step].plain : ""));
     msg.lang = "pt-BR";
     msg.rate = 0.9;
     msg.onend = () => setAudio(false);
@@ -208,14 +216,14 @@ const EmployeeView = ({
   <aside className="rt-sidebar"><Brand /><div className="rt-nav-label">SEU ESPAÇO</div><nav aria-label="Menu principal">{navItems.map((n) => <button key={n.id} className={"rt-nav " + (tab === n.id ? "selected" : "")} aria-current={tab === n.id ? "page" : void 0} onClick={() => go(n.id)}><Icon name={n.icon} /><span>{n.label}</span>{tab === n.id && <span className="rt-nav-mark" />}</button>)}</nav><div className="rt-side-bottom"><div className="rt-side-note"><span className="rt-side-dot" /><span>No seu ritmo.<br /><strong>Um passo de cada vez.</strong></span></div><div className="rt-side-profile"><div className="rt-avatar">{employee.initials}</div><div><strong>{employee.name}</strong><small>{employee.role}</small></div></div></div></aside>
   <div className="rt-main"><header className="rt-top"><div className="rt-mobile-brand"><Brand /></div><span className="rt-desktop-label">Meu espaço <span>/</span> {active ? "Tarefa" : navItems.find((n) => n.id === tab)?.label}</span><div className="rt-top-actions"><button className="rt-theme" onClick={() => setDark(!dark)} aria-label={dark ? "Ativar modo claro" : "Ativar modo escuro"} aria-pressed={dark}><Icon name={dark ? "sun" : "moon"} size={20} /><span>{dark ? "Claro" : "Escuro"}</span></button><button className="rt-theme rit-exit" onClick={onExit} aria-label="Trocar perfil da demonstração" title="Trocar perfil"><Icon name="back" size={17} /><span>Trocar perfil</span></button><div className="rt-top-avatar" aria-label={employee.name}>{employee.initials}</div></div></header>
    <main className="rt-content" id="rt-content">
-    {active && task ? <section className="rt-detail"><button className="rt-back" onClick={() => go("tasks")}><Icon name="back" size={18} /> Todas as tarefas</button><div className="rt-detail-heading"><span className="rt-eyebrow">GUIA DE TAREFA</span><h1>{task.name}</h1><p>Faça cada etapa no seu tempo.</p></div><div className="rt-detail-grid"><div className="rt-step-card"><div className="rt-step-head"><strong>Etapa {step + 1} de {task.steps.length}</strong><span>{Math.min(progress[task.id] || 0, task.steps.length)} de {task.steps.length} feitas</span></div><div className="rt-step-bar">{task.steps.map((_, i) => <span key={i} className={i < step ? "filled" : i === step ? "current" : ""} />)}</div><div className="rt-detail-art">{task.steps[step].mediaType?.startsWith("image/") ? <img src={task.steps[step].mediaUrl} alt={task.steps[step].title} style={{
+    {active && task ? <section className="rt-detail"><button className="rt-back" onClick={() => go("tasks")}><Icon name="back" size={18} /> Todas as tarefas</button><div className="rt-detail-heading"><span className="rt-eyebrow">GUIA DE TAREFA</span><h1>{task.name}</h1><p>Faça cada etapa no seu tempo.</p></div><div className="rt-detail-grid"><div className="rt-step-card"><div className="rt-step-head"><strong>Etapa {step + 1} de {task.steps.length}</strong><span>{Math.min(progress[task.id] || 0, task.steps.length)} de {task.steps.length} feitas</span></div><div className="rt-step-bar">{task.steps.map((_, i) => <span key={i} className={i < step ? "filled" : i === step ? "current" : ""} />)}</div><div className="rt-detail-art">{task.steps[step].mediaType?.startsWith("image/") ? <img src={task.steps[step].mediaUrl} alt={task.steps[step].altText||task.steps[step].title} style={{
     height: "100%",
     width: "100%",
     objectFit: "contain"
-  }} /> : task.steps[step].illustrated ? <TaskArt taskId={task.artId} step={step} /> : <div className="rit-neutral-art"><Icon name="clipboard" size={53} /><span>Etapa {step + 1}</span></div>}</div><h2>{task.steps[step].title}</h2><p>{task.steps[step].desc}</p>{task.steps[step].mediaType?.startsWith("audio/") && <audio controls src={task.steps[step].mediaUrl} style={{
+  }} /> : task.steps[step].illustrated ? <TaskArt taskId={task.artId} step={step} /> : <div className="rit-neutral-art"><Icon name="clipboard" size={53} /><span>Etapa {step + 1}</span></div>}</div><h2>{task.steps[step].title}</h2><p>{task.steps[step].desc}</p>{task.steps[step].plain&&<div className="rit-plain"><button className="rt-secondary" aria-expanded={plainVisible} onClick={()=>{stopAudio();setShowPlain(!plainVisible)}}>{plainVisible?"Ocultar explicação complementar":"Ver explicação complementar"}</button>{plainVisible&&<section><h3>Em palavras mais simples</h3><p>{task.steps[step].plain}</p></section>}</div>}{task.steps[step].mediaType?.startsWith("audio/") && <audio controls src={task.steps[step].mediaUrl} style={{
     maxWidth: "100%",
     marginTop: 14
-  }} />}<div className="rt-step-tools"><button className="rt-audio" onClick={play}><Icon name={audio ? "pause" : "audio"} />{audio ? "Parar leitura" : "Ouvir instru\xE7\xE3o"}</button><button className="rt-inline-help" onClick={ask}><Icon name="help" size={20} /> Pedir ajuda</button></div><div className="rt-status" role="status">{status}</div><div className="rt-step-actions"><button disabled={step === 0} className="rt-secondary" onClick={() => {
+  }} />}{task.steps[step].transcript&&<details className="rit-plain"><summary>Transcrição do áudio</summary><p>{task.steps[step].transcript}</p></details>}<div className="rt-step-tools"><button className="rt-audio" onClick={play}><Icon name={audio ? "pause" : "audio"} />{audio ? "Parar leitura" : "Ouvir instru\xE7\xE3o"}</button><button className="rt-inline-help" onClick={ask}><Icon name="help" size={20} /> Pedir ajuda</button></div>{remote?.workspace&&<StepFeedback key={task.id+"-"+task.version+"-"+step} api={remote.workspace()} taskId={task.id} version={task.version} stepIndex={step}/>}<div className="rt-status" role="status">{status}</div><div className="rt-step-actions"><button disabled={step === 0} className="rt-secondary" onClick={() => {
     stopAudio();
     setStep((s) => s - 1);
     setStatus("");

@@ -49,7 +49,7 @@ export function createApp(db,{origin=process.env.RITMO_ORIGIN||'http://localhost
  const app=express();app.disable('x-powered-by');if(serverless)app.set('trust proxy',1);
  app.use((req,res,next)=>{if(req.headers.origin===origin){res.header('Access-Control-Allow-Origin',origin);res.header('Vary','Origin');res.header('Access-Control-Allow-Headers','Content-Type, Authorization');res.header('Access-Control-Allow-Methods','GET, POST, PATCH, PUT, OPTIONS')}if(req.method==='OPTIONS')return res.sendStatus(204);res.header('Cache-Control','no-store');res.header('X-Content-Type-Options','nosniff');res.header('Referrer-Policy','no-referrer');res.header('X-Frame-Options','DENY');next()});
  app.use(express.json({limit:'400kb'}));
- const api=express.Router();app.use('/api/v1',api);
+ const api=express.Router();app.use('/api/v1',(req,res,next)=>{res.set('X-Robots-Tag','noindex, nofollow');next()},api);
  api.get('/health',async(req,res)=>{await db.query(serverless ? 'SELECT id FROM companies LIMIT 1' : 'SELECT 1');res.json({ok:true,demo,fileLimitMB,environment:production?'production':'pilot',signupEnabled:demo||(production&&!!mail),verifiedSignup:production&&!!mail})});
  const limiter=rateLimit({windowMs:60_000,limit:15,standardHeaders:true,legacyHeaders:false,message:{message:'Muitas tentativas. Aguarde um minuto.'}});
  async function login(res,m){const token=randomToken();await db.query("INSERT INTO sessions(token_hash,member_id,expires_at) VALUES($1,$2,now()+interval '12 hours')",[hashToken(token),m.id]);res.json({token,kind:m.kind,profile:memberView(m),preferences:m.preferences})}

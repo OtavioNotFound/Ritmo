@@ -12,3 +12,11 @@ h1,h2,h3,p{margin:0}
 .rit-storage-alert{padding:10px 18px;background:#fff2d2;color:#5e420c;font-size:14px;text-align:center;position:relative;z-index:40}
 .rx-reset{background:transparent;color:var(--muted);border:0;text-decoration:underline;font-size:12px!important;cursor:pointer;padding:4px 0}
 @media(max-width:680px){.rx-reset{min-height:44px}.rt-top-actions .rt-theme{min-width:40px}.rx-footer{justify-content:space-between}}
+
+/* Keyboard navigation and visible focus in both workspaces. */
+.rit-skip{position:fixed;top:12px;left:12px;z-index:100;background:#fff;color:#252140;outline:2px solid #352c6b;padding:12px 18px;border-radius:8px;font-weight:700;transform:translateY(-180%);text-decoration:underline}
+.rit-skip:focus{transform:none}
+:where(input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--focus,#6751c9);outline-offset:3px}
+:where(.ra-content,.rt-content,.rx-layout,#rl-main){scroll-margin-top:80px;min-width:0}
+:where(.ra-content,.rt-content,.rx-layout,#rl-main):focus-visible{outline:3px solid var(--focus,#6751c9);outline-offset:-3px}
+@media(max-width:710px){.ra .ra-mobile-toggle,.ra .ra-theme,.rt .rt-theme{min-width:44px;min-height:44px}}

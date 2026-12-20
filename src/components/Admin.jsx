@@ -188,6 +188,31 @@ const Admin = ({
   const pending = useRef(false);
   const modalRef = useRef(null);
   const focusReturn = useRef(null);
+  const mainRef = useRef(null);
+  const menuRef = useRef(null);
+  const menuToggle = useRef(null);
+  const initialNav = useRef(true);
+  const editing = Boolean(draft);
+  useEffect(() => {
+    if (initialNav.current) {initialNav.current=false;return;}
+    mainRef.current?.focus({preventScroll:true});
+  }, [page, editing]);
+  useEffect(() => {
+    if (!mobileMenu) return;
+    menuRef.current?.querySelector('nav button[aria-current="page"]')?.focus();
+    const onKey = e => {
+      if(e.key==='Escape'){setMobileMenu(false);requestAnimationFrame(()=>menuToggle.current?.focus());return;}
+      if(e.key==='Tab'){
+        const items=[...menuRef.current.querySelectorAll('nav button:not([disabled])')];
+        if(items.length && (e.shiftKey&&document.activeElement===items[0]||!e.shiftKey&&document.activeElement===items.at(-1))){e.preventDefault();(e.shiftKey?items.at(-1):items[0]).focus();}
+      }
+    };
+    const mq=window.matchMedia('(max-width: 710px)');
+    const onResize=e=>{if(!e.matches)setMobileMenu(false)};
+    mq.addEventListener?.('change',onResize);
+    document.addEventListener('keydown',onKey);
+    return ()=>{document.removeEventListener('keydown',onKey);mq.removeEventListener?.('change',onResize)};
+  },[mobileMenu]);
   const openCount = requests.filter((r) => !r.resolved).length;
   const published = procedures.filter((p) => p.status === "Publicado").length;
   useEffect(() => {
@@ -217,6 +242,7 @@ const Admin = ({
     setError("");
     setNotice("");
     setMobileMenu(false);
+    if(p===page&&!draft)requestAnimationFrame(()=>mainRef.current?.focus({preventScroll:true}));
     window.scrollTo(0, 0);
   }
   function edit(p) {
@@ -359,9 +385,9 @@ const Admin = ({
     return <div className="ra-requests-list">{list.map((r) => <div className="ra-request" key={r.id}><div className="ra-request-top"><span className="ra-avatar small">{r.initials}</span><div><strong>{r.person}</strong><small>{r.time}</small></div><StateTag value={r.resolved ? "Resolvida" : "Aberta"} /></div><div className="ra-request-body"><strong>{r.procedure}</strong><p>{r.step}</p></div><button className="ra-text-btn" onClick={() => openModal("request", r.id)}>{r.resolved ? "Ver solicita\xE7\xE3o" : "Abrir solicita\xE7\xE3o"}<I n="arrow" size={16} /></button></div>)}{list.length === 0 && <div className="ra-empty"><I n="check" /><h3>Tudo em dia</h3><p>Nenhuma solicitação aberta.</p></div>}</div>;
   }
   const selectedRequest = requests.find((r) => r.id === modalId);
-  return <div className={"ra " + (dark ? "ra-dark" : "")}><aside className={"ra-sidebar " + (mobileMenu ? "is-open" : "")}><Brand /><div className="ra-workspace"><span className="ra-workspace-logo"><I n="building" size={20} /></span><div><strong>{company?.name||"Equipe Horizonte"}</strong><small>{remote?"Espaço conectado":"Espaço de demonstração"}</small></div></div><div className="ra-side-label">GERENCIAMENTO</div><nav aria-label="Menu empresarial">{navs.map((n) => <button key={n.id} onClick={() => visit(n.id)} className={"ra-nav " + (page === n.id ? "selected" : "")} aria-current={page === n.id ? "page" : void 0}><I n={n.icon} /><span>{n.label}</span>{n.id === "requests" && openCount > 0 && <span className="ra-nav-count">{openCount}</span>}</button>)}</nav><div className="ra-side-end"><div className="ra-side-message"><I n="help" size={19} /><div><strong>Apoio, não vigilância.</strong><small>Facilite o trabalho de cada pessoa.</small></div></div><div className="ra-side-user"><div className="ra-avatar">CR</div><div><strong>Camila Rocha</strong><small>Gestora de equipe</small></div></div></div></aside>{mobileMenu && <button className="ra-menu-overlay" aria-label="Fechar menu" onClick={() => setMobileMenu(false)} />}
- <div className="ra-main"><header className="ra-top"><div className="ra-top-left"><button className="ra-mobile-toggle" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Abrir menu"><I n="menu" /></button><span className="ra-breadcrumb">Espaço empresarial <span>/</span> {draft ? "Editor de procedimento" : navs.find((n) => n.id === page)?.label}</span><span className="ra-mobile-brand"><Brand /></span></div><div className="ra-top-actions">{!productionAccounts&&<span className="ra-demo"><span /> Demonstração</span>}<button className="ra-theme" aria-label={dark ? "Ativar modo claro" : "Ativar modo escuro"} onClick={() => setDark(!dark)}><I n={dark ? "sun" : "moon"} size={19} /></button><button className="ra-theme rit-exit" onClick={onExit} aria-label={productionAccounts?"Sair":"Trocar perfil da demonstração"} title={productionAccounts?"Sair":"Trocar perfil"}><I n="back" size={17} /><span>{productionAccounts?"Sair":"Trocar perfil"}</span></button><span className="ra-avatar small">CR</span></div></header>
- <main className="ra-content">
+  return <div className={"ra " + (dark ? "ra-dark" : "")}><a className="rit-skip" href="#ra-content">Pular para o conteúdo</a><aside id="ra-menu" ref={menuRef} className={"ra-sidebar " + (mobileMenu ? "is-open" : "")}><Brand /><div className="ra-workspace"><span className="ra-workspace-logo"><I n="building" size={20} /></span><div><strong>{company?.name||"Equipe Horizonte"}</strong><small>{remote?"Espaço conectado":"Espaço de demonstração"}</small></div></div><div className="ra-side-label">GERENCIAMENTO</div><nav aria-label="Menu empresarial">{navs.map((n) => <button key={n.id} onClick={() => visit(n.id)} className={"ra-nav " + (page === n.id ? "selected" : "")} aria-current={page === n.id ? "page" : void 0}><I n={n.icon} /><span>{n.label}</span>{n.id === "requests" && openCount > 0 && <span className="ra-nav-count">{openCount}</span>}</button>)}</nav><div className="ra-side-end"><div className="ra-side-message"><I n="help" size={19} /><div><strong>Apoio, não vigilância.</strong><small>Facilite o trabalho de cada pessoa.</small></div></div><div className="ra-side-user"><div className="ra-avatar">CR</div><div><strong>Camila Rocha</strong><small>Gestora de equipe</small></div></div></div></aside>{mobileMenu && <button className="ra-menu-overlay" aria-label="Fechar menu" tabIndex={-1} onClick={() => {setMobileMenu(false);requestAnimationFrame(()=>menuToggle.current?.focus())}} />}
+ <div className="ra-main" inert={mobileMenu||undefined}><header className="ra-top"><div className="ra-top-left"><button className="ra-mobile-toggle" ref={menuToggle} onClick={() => setMobileMenu(!mobileMenu)} aria-label={mobileMenu?"Fechar menu":"Abrir menu"} aria-expanded={mobileMenu} aria-controls="ra-menu"><I n="menu" /></button><span className="ra-breadcrumb">Espaço empresarial <span>/</span> {draft ? "Editor de procedimento" : navs.find((n) => n.id === page)?.label}</span><span className="ra-mobile-brand"><Brand /></span></div><div className="ra-top-actions">{!productionAccounts&&<span className="ra-demo"><span /> Demonstração</span>}<button className="ra-theme" aria-label={dark ? "Ativar modo claro" : "Ativar modo escuro"} onClick={() => setDark(!dark)}><I n={dark ? "sun" : "moon"} size={19} /></button><button className="ra-theme rit-exit" onClick={onExit} aria-label={productionAccounts?"Sair":"Trocar perfil da demonstração"} title={productionAccounts?"Sair":"Trocar perfil"}><I n="back" size={17} /><span>{productionAccounts?"Sair":"Trocar perfil"}</span></button><span className="ra-avatar small">CR</span></div></header>
+ <main className="ra-content" id="ra-content" ref={mainRef} tabIndex={-1}>
  {notice && <div className="ra-notice" role="status"><I n="check" /><span>{notice}</span><button aria-label="Dispensar aviso" onClick={() => setNotice("")}><I n="close" size={17} /></button></div>}
  {draft ? <section className="ra-editor"><button className="ra-text-btn" onClick={() => visit("procedures")}><I n="back" size={18} /> Voltar aos procedimentos</button><div className="ra-heading"><div><div className="ra-eyebrow">EDITOR DE CONTEÚDO</div><h1>{procedures.some((p) => p.id === draft.id) ? "Editar procedimento" : "Novo procedimento"}</h1><p>Divida a tarefa em instruções curtas, uma ação por etapa.</p></div><div className="ra-heading-actions"><button className="ra-secondary" onClick={() => {
     setPreview(!preview);

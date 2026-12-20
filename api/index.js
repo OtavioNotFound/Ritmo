@@ -4,6 +4,7 @@ import {deploymentConfig,assertProductionDb} from '../server/deployment.js';
 import {createMailer} from '../server/mailer.js';
 let appPromise;
 export default async function handler(req,res){
+ res.setHeader("X-Robots-Tag","noindex, nofollow");
  let app;
  try{
   appPromise ||= (async()=>{const cfg=deploymentConfig();const db=await cloudDb(cfg.url);try{if(cfg.production)await assertProductionDb(db);const mail=cfg.production?createMailer():null;return createApp(db,{demo:cfg.demo,production:cfg.production,mail,serverless:true,fileLimitMB:4})}catch(e){await db.close();throw e}})();

@@ -22,9 +22,12 @@ test('Interface conectada: colaborador conclui etapa e pede ajuda, gestor recebe
    fireEvent.click(await screen.findByRole('button',{name:'Começar'}));
   }
   await enter(/Sou colaborador/);
+  expect(screen.getByRole("link",{name:"Pular para o conteúdo"}).getAttribute("href")).toBe("#rt-content");
   fireEvent.click(screen.getByRole('button',{name:'Continuar tarefa'}));
+  expect(document.activeElement.id).toBe("rt-content");
   fireEvent.click(screen.getByRole('button',{name:'Próxima etapa'}));
   await screen.findByText('Guarde a caixa na prateleira.',{selector:'h2'});
+  expect(document.activeElement.id).toBe('rt-content');
   fireEvent.click(screen.getAllByRole('button',{name:'Pedir ajuda',exact:true})[0]);
   fireEvent.click(screen.getByRole('button',{name:'Confirmar pedido'}));
   await screen.findByRole('heading',{name:'Pedido registrado'});
@@ -33,8 +36,10 @@ test('Interface conectada: colaborador conclui etapa e pede ajuda, gestor recebe
   await screen.findByRole('heading',{name:'Tarefa concluída!'});
   fireEvent.click(screen.getByRole('button',{name:'Trocar perfil da demonstração'}));
   await enter(/Sou da empresa/);
+  expect(screen.getByRole('link',{name:'Pular para o conteúdo'}).getAttribute('href')).toBe('#ra-content');
   fireEvent.click(screen.getByRole('button',{name:/^Solicitações\d*$/}));
   await waitFor(()=>expect(screen.getAllByText('Alex Martins').length).toBeGreaterThan(0));
+  expect(document.activeElement.id).toBe('ra-content');
   fireEvent.click(screen.getByRole('button',{name:'Abrir solicitação'}));
   fireEvent.change(screen.getByPlaceholderText('Ex.: A orientação foi realizada pessoalmente.'),{target:{value:'Apoio realizado.'}});
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button',{name:/resolver|resolvida/i}));

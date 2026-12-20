@@ -1,0 +1,47 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {openDb} from '../server/db.js';
+import {seedDemo} from '../server/seed.js';
+import {createApp} from '../server/app.js';
+import QRCode from 'qrcode';
+test('cadastro piloto, governança por versão, checklist, ciências e isolamento',async t=>{
+ const db=await openDb({path:'memory://'});await seedDemo(db);
+ const server=createApp(db,{demo:true}).listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));t.after(async()=>{await new Promise(r=>server.close(r));await db.close()});
+ const root='http://127.0.0.1:'+server.address().port+'/api/v1';
+ async function call(path,method='GET',body,token){const headers={'Content-Type':'application/json'};if(token)headers.Authorization='Bearer '+token;const r=await fetch(root+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});return {status:r.status,data:await r.json()}}
+ const mgr=(await call('/auth/company/login','POST',{email:'camila@exemplo.com',password:'ritmo-demo'})).data.token;
+ const worker=(await call('/auth/employee/login','POST',{code:'RITMO26'})).data.token;
+ const registration={company:'Empresa fictícia',name:'Gestor Teste',email:'pilot@example.test',password:'password-test-123'};
+ assert.equal((await call('/auth/company/register','POST',registration)).status,201);
+ assert.equal((await call('/auth/company/register','POST',registration)).status,409);
+ const other=(await call('/auth/company/login','POST',registration)).data.token;
+ assert.deepEqual((await call('/procedures','GET',undefined,other)).data,[]);
+ const payload={name:'Conferência',sector:'Estoque',status:'Publicado',requiresReview:true,requiresAck:true,steps:[{title:'Confira',checklist:['A','B']}]};
+ assert.equal((await call('/procedures','POST',payload,mgr)).status,409);
+ const created=await call('/procedures','POST',{...payload,status:'Rascunho'},mgr);
+ assert.equal(created.status,201);
+ const {id,version}=created.data;
+ const path='/procedures/'+id;
+ assert.equal((await call(path,'PATCH',{version,status:'Publicado'},mgr)).status,409);
+ assert.equal((await call(path+'/review','POST',{version,days:30},other)).status,404);
+ assert.equal((await call(path+'/review','POST',{version,days:30},worker)).status,403);
+ assert.equal((await call(path+'/review','POST',{version,days:30},mgr)).status,200);
+ assert.equal((await call(path,'PATCH',{version,status:'Publicado'},mgr)).status,200);
+ assert.equal((await call(path+'/assignments','PUT',{employeeIds:['e1']},mgr)).status,200);
+ const context=await call('/assistant','POST',{question:'Como faço?',procedureId:id,stepIndex:0},worker);assert.equal(context.status,200);assert.equal(context.data.results[0].kind,'Etapa atual');assert.equal((await call('/assistant','POST',{question:'Como faço?',procedureId:id,stepIndex:0},other)).status,404);
+
+ const prog='/me/tasks/'+id+'/progress';
+ assert.equal((await call(prog,'PUT',{completedSteps:1,versionId:version,checkedItems:[0],acknowledged:true},worker)).status,400);
+ assert.equal((await call(prog,'PUT',{completedSteps:1,versionId:version,checkedItems:[0,1]},worker)).status,400);
+ assert.equal((await call(prog,'PUT',{completedSteps:1,versionId:version,checkedItems:[0,1],acknowledged:true},worker)).status,200);
+ assert.equal((await call(prog,'PUT',{completedSteps:1,versionId:version,checkedItems:[0,1],acknowledged:true},worker)).status,200);
+ const g=await call(path+'/governance','GET',undefined,mgr);assert.equal(g.data.receipts.length,1);assert.equal(g.data.review.reviewer,'Camila');
+ assert.equal((await call('/subscription','GET',undefined,mgr)).data.usage.acknowledgements,1);assert.equal((await call('/subscription','GET',undefined,other)).data.usage.acknowledgements,0);
+ assert.equal((await call(path+'/governance','GET',undefined,worker)).status,403);
+ assert.equal((await call(path,'PATCH',{version,status:'Publicado',steps:[{title:'Mudou'}]},mgr)).status,409);
+ const draft=await call(path,'PATCH',{version,status:'Rascunho',steps:[{title:'Mudou'}]},mgr);
+ assert.equal(draft.data.version,version+1);assert.equal((await call(path+'/governance','GET',undefined,mgr)).data.receipts.length,0);
+ assert.equal((await call('/operations/review-queue','GET',undefined,mgr)).data[0].review_status,'pending');
+ assert.deepEqual((await call('/operations/review-queue','GET',undefined,other)).data,[]);
+});
+test('QR Code local gera imagem PNG para URL de procedimento sem serviço externo',async()=>{const result=await QRCode.toDataURL('https://ritmo.example.test/?procedimento=abc');assert.match(result,/^data:image\/png;base64,/);});

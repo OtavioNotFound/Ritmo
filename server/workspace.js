@@ -89,10 +89,13 @@ export function mountWorkspace(api,db,{manager,employee,demo=false}){
   // Only approved answers and procedures the signed-in user can actually access.
   const faq=await rows(db,"SELECT id,question,answer FROM knowledge_questions WHERE company_id=$1 AND answer<>'' ORDER BY created_at DESC LIMIT 200",[m.company_id]);
   const procedures=await rows(db,"SELECT p.id,p.name,p.steps FROM procedures p WHERE p.company_id=$1 AND p.status='Publicado' "+(m.kind==='employee'?'AND EXISTS(SELECT 1 FROM assignments a WHERE a.procedure_id=p.id AND a.employee_id=$2) ':'' )+'LIMIT 100',m.kind==='employee'?[m.company_id,m.id]:[m.company_id]);
+  let contextSource=null;
+  if(req.body?.procedureId!==undefined){const p=procedures.find(x=>x.id===req.body.procedureId);if(!p)throw error(404,'Procedimento não disponível.');const i=req.body.stepIndex;if(!Number.isInteger(i)||i<0||i>=p.steps.length)throw error(400,'Etapa inválida.');
+   const s=p.steps[i];contextSource={id:p.id+'-step-'+i,title:p.name+' · Etapa '+(i+1),kind:'Etapa atual',content:[s.title,s.detail,s.plain,...(s.checklist||[])].filter(Boolean).join('\n')}}
   const docs=await accessibleDocuments(db,m);
-  const sources=[...docs.flatMap(d=>{const chunks=[];for(let i=0;i<d.content.length;i+=1900)chunks.push({id:d.id+'-'+i,title:d.title+' · v'+d.version,content:d.content.slice(i,i+2200),kind:'Documento'});return chunks}),...faq.map(f=>({id:f.id,title:f.question,content:f.answer,kind:'Dúvida respondida'})),...procedures.map(p=>({id:p.id,title:p.name,content:p.steps.map((s,i)=>(i+1)+'. '+s.title+(s.detail?' '+s.detail:'')).join('\n'),kind:'Procedimento'}))].map(s=>({...s,score:match(q,s.title)*3+match(q,s.content)})).filter(s=>s.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
+  const sources=[...(contextSource?[contextSource]:[]),...docs.flatMap(d=>{const chunks=[];for(let i=0;i<d.content.length;i+=1900)chunks.push({id:d.id+'-'+i,title:d.title+' · v'+d.version,content:d.content.slice(i,i+2200),kind:'Documento'});return chunks}),...faq.map(f=>({id:f.id,title:f.question,content:f.answer,kind:'Dúvida respondida'})),...procedures.map(p=>({id:p.id,title:p.name,content:p.steps.map((s,i)=>(i+1)+'. '+s.title+(s.detail?' '+s.detail:'')).join('\n'),kind:'Procedimento'}))].map(s=>({...s,score:(s===contextSource?1000:0)+match(q,s.title)*3+match(q,s.content)})).filter(s=>s.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
   // External AI is opt-in and limited to fictional pilot data until privacy review.
-  if(demo&&sources.length&&process.env.RITMO_AI_API_KEY&&process.env.RITMO_AI_MODEL&&process.env.RITMO_AI_PROVIDER){
+  if(demo&&m.company_id==='demo'&&sources.length&&process.env.RITMO_AI_API_KEY&&process.env.RITMO_AI_MODEL&&process.env.RITMO_AI_PROVIDER){
    const quota=await one(db,"INSERT INTO ai_daily_usage(company_id,requests) VALUES($1,1) ON CONFLICT(company_id,usage_day) DO UPDATE SET requests=ai_daily_usage.requests+1 WHERE ai_daily_usage.requests<30 RETURNING requests",[m.company_id]);
    if(quota){
     const answer=await generateAnswer(q,sources);

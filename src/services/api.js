@@ -16,10 +16,14 @@ export function createApiClient({baseUrl=base,token,fetchImpl=globalThis.fetch}=
    return result;
  }
  return {
+   registerCompany:body=>request('/auth/company/register',{method:'POST',body}),
    signInCompany:credentials=>request('/auth/company/login',{method:'POST',body:credentials}),
    signInEmployee:credentials=>request('/auth/employee/login',{method:'POST',body:credentials}),
    signOut:()=>request('/auth/logout',{method:'POST'}),
    me:()=>request('/me'),
+   reviewQueue:()=>request('/operations/review-queue'),
+   procedureGovernance:id=>request('/procedures/'+pathId(id)+'/governance'),
+   reviewProcedure:(id,body)=>request('/procedures/'+pathId(id)+'/review',{method:'POST',body}),
    procedureRevisions:id=>request('/procedures/'+pathId(id)+'/revisions'),
    listProcedures:()=>request('/procedures'),
    createProcedure:body=>request('/procedures',{method:'POST',body}),
@@ -29,7 +33,7 @@ export function createApiClient({baseUrl=base,token,fetchImpl=globalThis.fetch}=
    rotateCode:id=>request('/employees/'+pathId(id)+'/access-code',{method:'POST'}),
    createEmployee:body=>request('/employees',{method:'POST',body}),
    listMyTasks:()=>request('/me/tasks'),
-   setProgress:(id,completedSteps,versionId)=>request('/me/tasks/'+pathId(id)+'/progress',{method:'PUT',body:{completedSteps,versionId}}),
+   setProgress:(id,completedSteps,versionId,confirmation={})=>request('/me/tasks/'+pathId(id)+'/progress',{method:'PUT',body:{completedSteps,versionId,...confirmation}}),
    setPreferences:body=>request('/me/preferences',{method:'PATCH',body}),
    requestHelp:body=>request('/help-requests',{method:'POST',body}),
    listHelpRequests:()=>request('/help-requests'),
@@ -53,7 +57,7 @@ export function createApiClient({baseUrl=base,token,fetchImpl=globalThis.fetch}=
    markQuestionInterest:id=>request('/questions/'+pathId(id)+'/interest',{method:'POST'}),
    askQuestion:question=>request('/questions',{method:'POST',body:{question}}),
    answerQuestion:(id,answer)=>request('/questions/'+pathId(id)+'/answer',{method:'PUT',body:{answer}}),
-   askAssistant:question=>request('/assistant',{method:'POST',body:{question}}),
+   askAssistant:(question,context={})=>request('/assistant',{method:'POST',body:{question,...context}}),
    getSubscription:()=>request('/subscription'),
    createCheckout:planId=>request('/subscription/checkout',{method:'POST',body:{planId}}),
    getMedia:async id=>{const r=await fetchImpl(root+'/media/'+pathId(id),{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw new Error('Mídia indisponível.');return r.blob()},

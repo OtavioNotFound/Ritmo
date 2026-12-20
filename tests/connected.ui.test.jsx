@@ -46,6 +46,8 @@ test('Interface conectada: colaborador conclui etapa e pede ajuda, gestor recebe
   fireEvent.change(screen.getByLabelText('Nome do procedimento'),{target:{value:'Procedimento conectado'}});
   fireEvent.change(screen.getByLabelText('Instrução principal'),{target:{value:'Abra o material.'}});
   fireEvent.change(screen.getByLabelText(/Explicação complementar em linguagem simples/),{target:{value:'Abra o arquivo que vai usar.'}});
+  fireEvent.change(screen.getByLabelText(/Checklist da etapa/),{target:{value:'Verifique o arquivo'}});
+  fireEvent.click(screen.getByRole('checkbox',{name:/Exigir confirmação de ciência/}));
   fireEvent.click(screen.getByRole('button',{name:'Publicar procedimento'}));
   await screen.findByText('Procedimento publicado.');
   fireEvent.click(screen.getByRole('button',{name:'Atribuir Procedimento conectado'}));
@@ -69,6 +71,14 @@ test('Interface conectada: colaborador conclui etapa e pede ajuda, gestor recebe
   fireEvent.click(screen.getByRole('button',{name:'Enviar avaliação'}));
   await screen.findByText('Obrigado! Sua avaliação foi registrada.');
   expect((await db.query('SELECT category FROM step_feedback')).rows[0].category).toBe('example');
+  const finish=screen.getByRole('button',{name:'Concluir tarefa'});
+  expect(finish.disabled).toBe(true);
+  fireEvent.click(screen.getByRole('checkbox',{name:'Verifique o arquivo'}));
+  expect(finish.disabled).toBe(true);
+  fireEvent.click(screen.getByRole('checkbox',{name:/Li as instruções desta versão/}));
+  fireEvent.click(finish);await screen.findByRole('heading',{name:'Tarefa concluída!'});
+  expect((await db.query('SELECT count(*)::int AS n FROM procedure_acknowledgements')).rows[0].n).toBe(1);
+
 
   fireEvent.click(screen.getAllByRole('button',{name:'Dúvidas',exact:true})[0]);
   await screen.findByRole('heading',{name:'Central de dúvidas'});

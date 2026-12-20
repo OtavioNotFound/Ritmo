@@ -1,4 +1,5 @@
 CREATE TABLE IF NOT EXISTS companies(id text PRIMARY KEY, name text NOT NULL, plan text NOT NULL DEFAULT 'pilot');
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS seat_limit integer NOT NULL DEFAULT 10 CHECK(seat_limit BETWEEN 1 AND 500);
 CREATE TABLE IF NOT EXISTS members(
  id text PRIMARY KEY, company_id text NOT NULL REFERENCES companies(id), kind text NOT NULL CHECK(kind IN ('manager','employee')),
  name text NOT NULL, email text UNIQUE, password_hash text, code_hash text UNIQUE, role text NOT NULL DEFAULT '', sector text NOT NULL DEFAULT '',

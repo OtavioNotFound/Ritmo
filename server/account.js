@@ -1,3 +1,4 @@
+import {requireSeat} from './billing.js';
 import {randomUUID} from 'node:crypto';
 import {randomToken,hashToken,passwordHash} from './auth.js';
 const one=async(db,sql,args)=>(await db.query(sql,args)).rows[0];
@@ -57,9 +58,8 @@ export function mountAccounts(api,db,{mail,production,delayMs=4200}){
     let companyId=r.company_id;
     if(purpose==='registration'){companyId=randomUUID();await c.query("INSERT INTO companies(id,name,plan) VALUES($1,$2,'pilot')",[companyId,r.payload.company])}
     if(!companyId)throw fail(400,'Link inválido ou expirado.');
-    await one(c,'SELECT id FROM companies WHERE id=$1 FOR UPDATE',[companyId]);
+    await requireSeat(c,companyId);
     const level=purpose==='registration'?'owner':'operator';
-    const count=await one(c,"SELECT count(*)::int AS n FROM members WHERE company_id=$1 AND kind='manager'",[companyId]);if(count.n>=5)throw fail(409,'Limite de gestores atingido.');
     await c.query("INSERT INTO members(id,company_id,kind,name,email,password_hash,role,sector,email_verified_at,access_level) VALUES($1,$2,'manager',$3,$4,$5,$6,'Administração',now(),$7)",[randomUUID(),companyId,r.payload.name,r.email,newHash,level==='owner'?'Gestor':'Operador',level]);
     await c.query('DELETE FROM auth_action_tokens WHERE email=$1 AND purpose=$2',[r.email,purpose]);
    }

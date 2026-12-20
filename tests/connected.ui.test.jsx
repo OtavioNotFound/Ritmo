@@ -147,3 +147,19 @@ test('Interface conectada: colaborador conclui etapa e pede ajuda, gestor recebe
 
  }finally{cleanup();await new Promise(r=>server.close(r));await db.close()}
 },20000);
+
+test('simulação de assinatura por quantidade de contas',async()=>{
+ const {Billing}=await import('../src/components/Billing.jsx');
+ const {BILLING,seatQuote}=await import('../shared/billing.js');
+ const quoteSubscription=vi.fn(async n=>seatQuote(n,3));
+ render(<Billing api={{getSubscription:async()=>({occupied:3,mode:'pilot',seatLimit:null,usage:{employees:2,managers:1},pricing:BILLING}),quoteSubscription}}/>);
+ await screen.findByRole('heading',{name:'Monte sua assinatura'});
+ const input=screen.getByLabelText('Contas na assinatura');
+ fireEvent.change(input,{target:{value:'25'}});
+ expect(screen.getByText(/322,50/)).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'Conferir simulação'}));
+ await screen.findByText(/Simulação conferida: 25 contas/);
+ expect(quoteSubscription).toHaveBeenCalledWith(25);
+ fireEvent.change(input,{target:{value:'2'}});
+ expect(screen.getByRole('button',{name:'Conferir simulação'}).disabled).toBe(true);
+});

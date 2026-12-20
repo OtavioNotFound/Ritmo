@@ -54,6 +54,7 @@ export function ConnectedApp(){
   assign:(id,ids)=>api().assignProcedure(id,ids).then(updateProc),
   createEmployee:async b=>{const e=await api().createEmployee(b);setEmployees(xs=>[...xs,e]);return e},
   rotateCode:id=>api().rotateCode(id),
+  revokeEmployee:async id=>{await api().revokeEmployee(id);setEmployees(xs=>xs.map(e=>e.id===id?{...e,disabled:true}:e))},
   resolve:async(id,note)=>{const r=await api().resolveHelp(id,note);setRequests(rs=>rs.map(x=>x.id===r.id?r:x));return r},
   uploadMedia:async file=>{if(file.size>fileLimitMB*1024*1024)throw new Error("Selecione um arquivo de até "+fileLimitMB+" MB.");const m=await api().uploadMedia(file);const mediaUrl=URL.createObjectURL(file);urls.current.set(m.mediaId,mediaUrl);return {...m,mediaUrl}},
   complete:async(id,n,confirmation)=>{const version=procedures.find(p=>p.id===id)?.version;const r=await api().setProgress(id,n,version,confirmation);setProgress(old=>({...old,[id]:r.completedSteps}));return r},

@@ -20,9 +20,3 @@ export function ReviewQueue({api,onReview}){
  const labels={overdue:'Revisão vencida',soon:'Vence em até 14 dias',pending:'Aguardando revisão',current:'Revisão em dia'};
  return <section className="wk-stack"><h2>Agenda de revisões</h2><p>Controle os procedimentos que precisam de revisão. O prazo é informativo para versões já publicadas.</p>{error&&<p role="alert">{error}</p>}{!items&&!error&&<p role="status">Carregando agenda…</p>}{items?.length===0&&<div className="wk-empty">Nenhum procedimento com revisão configurada.</div>}{items?.map(p=><article className="wk-card" key={p.id}><h3>{p.name}</h3><p>Versão {p.version} · {p.status} · {labels[p.review_status]}</p>{p.due_on&&<p>Prazo: {String(p.due_on).slice(0,10)}</p>}<button className="wk-soft" onClick={()=>onReview(p.id)}>Abrir procedimento</button></article>)}</section>
 }
-
-export function PilotPlan({api}){
- const [data,setData]=useState(null),[error,setError]=useState('');
- useEffect(()=>{api.getSubscription().then(setData).catch(e=>setError(e.message))},[]);
- return <section className="ra-panel rit-governance"><h2>Plano piloto</h2><p>Cobrança não habilitada. Nenhum pagamento é realizado neste ambiente.</p>{error&&<p role="alert">{error}</p>}{!data&&!error&&<p role="status">Carregando uso…</p>}{data&&<><h3>Colaboradores: {data.usage.employees} de {data.employeeLimit}</h3><progress aria-label="Uso de colaboradores" value={data.usage.employees} max={data.employeeLimit}/><p>{Math.max(0,data.employeeLimit-data.usage.employees)} vagas disponíveis</p><div className="wk-stack"><p>Procedimentos publicados: <strong>{data.usage.procedures}</strong></p><p>Equipes: <strong>{data.usage.teams}</strong></p><p>Ciências na versão atual: <strong>{data.usage.acknowledgements}</strong></p></div><p>Esses indicadores mostram uso, não economia financeira comprovada.</p></>}</section>
-}

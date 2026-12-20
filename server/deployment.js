@@ -1,3 +1,4 @@
+import {mailConfig} from './mailer.js';
 // Production must never fall back to the existing pilot database.
 export function deploymentConfig(env=process.env){
  const production=env.RITMO_MODE==='production';
@@ -12,7 +13,7 @@ export function deploymentConfig(env=process.env){
  if(!production)return {production:false,demo:env.RITMO_HOSTED_PILOT==='1'||env.RITMO_DEMO==='1',url:env.DATABASE_URL};
  if(env.RITMO_HOSTED_PILOT==='1'||env.RITMO_DEMO==='1')throw Error('Produção não permite dados de demonstração.');
  if(env.RITMO_PUBLIC_RELEASE_APPROVED!=='1')throw Error('A produção aguarda aprovação de lançamento.');
- if(!env.RITMO_RESEND_API_KEY||!env.RITMO_MAIL_FROM||!env.RITMO_PUBLIC_ORIGIN)throw Error('Produção exige configuração de e-mail transacional.');
+ if(!mailConfig(env))throw Error('Produção exige configuração de e-mail transacional.');
  const url=env.RITMO_PRODUCTION_DATABASE_URL;
  if(!url||url===env.DATABASE_URL)throw Error('Configure um banco de produção separado.');
  const username=decodeURIComponent(new URL(url).username);

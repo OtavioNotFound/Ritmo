@@ -37,6 +37,7 @@ export function createApiClient({baseUrl=base,token,fetchImpl=globalThis.fetch}=
    updateProcedure:(id,body)=>request('/procedures/'+pathId(id),{method:'PATCH',body}),
    assignProcedure:(id,employeeIds)=>request('/procedures/'+pathId(id)+'/assignments',{method:'PUT',body:{employeeIds}}),
    listEmployees:()=>request('/employees'),
+   revokeEmployee:id=>request('/employees/'+pathId(id)+'/revoke',{method:'PATCH'}),
    rotateCode:id=>request('/employees/'+pathId(id)+'/access-code',{method:'POST'}),
    createEmployee:body=>request('/employees',{method:'POST',body}),
    listMyTasks:()=>request('/me/tasks'),
@@ -66,6 +67,7 @@ export function createApiClient({baseUrl=base,token,fetchImpl=globalThis.fetch}=
    answerQuestion:(id,answer)=>request('/questions/'+pathId(id)+'/answer',{method:'PUT',body:{answer}}),
    askAssistant:(question,context={})=>request('/assistant',{method:'POST',body:{question,...context}}),
    getSubscription:()=>request('/subscription'),
+   quoteSubscription:seats=>request('/subscription/quote',{method:'POST',body:{seats}}),
    createCheckout:planId=>request('/subscription/checkout',{method:'POST',body:{planId}}),
    getMedia:async id=>{const r=await fetchImpl(root+'/media/'+pathId(id),{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw new Error('Mídia indisponível.');return r.blob()},
    uploadMedia:file=>{const data=new FormData();data.set('file',file);return request('/media',{method:'POST',body:data})}
